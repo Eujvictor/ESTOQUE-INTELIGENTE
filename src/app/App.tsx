@@ -10,12 +10,13 @@ import { LoginPage } from '../features/auth/LoginPage'
 import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/RecoveryPages'
 import { SetupNotice } from '../features/auth/SetupNotice'
 import { SignupPage } from '../features/auth/SignupPage'
+import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { SettingsPage } from '../features/configuracoes/SettingsPage'
 import { ComponentsPage } from '../features/modules/ComponentsPage'
 import { ModulePlaceholder } from '../features/modules/ModulePlaceholder'
 
 // Módulos que já têm página real (os demais mostram o aviso "em desenvolvimento").
-const implemented = new Set(['/configuracoes'])
+const implemented = new Set(['/', '/configuracoes'])
 
 export default function App() {
   if (!isSupabaseConfigured) return <SetupNotice />
@@ -45,6 +46,7 @@ export default function App() {
                   .map((m) => (
                     <Route key={m.path} path={m.path} element={<ModulePlaceholder module={m} />} />
                   ))}
+                <Route path="/" element={<DashboardPage />} />
                 <Route path="/configuracoes" element={<SettingsPage />} />
                 {import.meta.env.DEV && <Route path="/componentes" element={<ComponentsPage />} />}
                 <Route path="*" element={<Navigate to="/" replace />} />
