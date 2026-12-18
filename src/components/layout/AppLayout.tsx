@@ -1,8 +1,9 @@
-import { Bell, CalendarClock, ClipboardList, LayoutDashboard, Menu, Package, Warehouse, X } from 'lucide-react'
+import { Bell, CalendarClock, ClipboardList, LayoutDashboard, LogOut, Menu, Package, Warehouse, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { cn } from '../../lib/cn'
+import { useAuth } from '../../features/auth/authContext'
 import { Brand, Sidebar } from './Sidebar'
 
 const bottomItems: Array<{ label: string; path: string; icon: LucideIcon }> = [
@@ -13,6 +14,7 @@ const bottomItems: Array<{ label: string; path: string; icon: LucideIcon }> = [
 ]
 
 export function AppLayout() {
+  const { vinculo, nome, signOut } = useAuth()
   const [drawer, setDrawer] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
 
@@ -41,14 +43,26 @@ export function AppLayout() {
             </span>
             <p className="text-sm font-semibold">Estoque Inteligente</p>
           </div>
-          <div className="hidden md:block" />
-          <NavLink
-            to="/notificacoes"
-            aria-label="Notificações"
-            className="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-bg hover:text-text"
-          >
-            <Bell size={20} strokeWidth={1.75} aria-hidden />
-          </NavLink>
+          <p className="hidden truncate text-sm font-semibold text-petroleo md:block">{vinculo?.empresa.nome}</p>
+          <div className="flex items-center gap-1">
+            <span className="mr-2 hidden max-w-48 truncate text-sm text-muted sm:block">{nome}</span>
+            <NavLink
+              to="/notificacoes"
+              aria-label="Notificações"
+              className="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-bg hover:text-text"
+            >
+              <Bell size={20} strokeWidth={1.75} aria-hidden />
+            </NavLink>
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              aria-label="Sair do sistema"
+              title="Sair"
+              className="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-bg hover:text-text"
+            >
+              <LogOut size={20} strokeWidth={1.75} aria-hidden />
+            </button>
+          </div>
         </header>
 
         <main className="mx-auto max-w-6xl px-4 py-6 pb-28 md:px-8 md:pb-10">
