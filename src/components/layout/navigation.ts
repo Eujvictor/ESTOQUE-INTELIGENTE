@@ -100,7 +100,7 @@ export const notificationsItem: NavLinkItem = link(
   'Notificações',
   '/notificacoes',
   Bell,
-  4,
+  9,
   'Alertas de validade, estoque baixo e tarefas atrasadas.',
 )
 

@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
 
 const control =
@@ -78,5 +78,51 @@ export function Select({ label, hint, error, className, children, ...rest }: Sel
         </select>
       )}
     </FieldShell>
+  )
+}
+
+interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  label: string
+  hint?: string
+  error?: string
+}
+
+export function Textarea({ label, hint, error, className, ...rest }: TextareaProps) {
+  return (
+    <FieldShell label={label} hint={hint} error={error}>
+      {(id, describedBy) => (
+        <textarea
+          id={id}
+          rows={3}
+          aria-describedby={describedBy}
+          aria-invalid={error ? true : undefined}
+          className={cn(control, 'min-h-20 py-2', error ? 'border-danger' : 'border-border', className)}
+          {...rest}
+        />
+      )}
+    </FieldShell>
+  )
+}
+
+interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
+  label: string
+  hint?: string
+}
+
+export function Checkbox({ label, hint, className, ...rest }: CheckboxProps) {
+  const id = useId()
+  return (
+    <div className="flex items-start gap-3">
+      <input
+        id={id}
+        type="checkbox"
+        className={cn('mt-0.5 size-5 shrink-0 rounded border-border accent-primary', className)}
+        {...rest}
+      />
+      <label htmlFor={id} className="text-sm">
+        <span className="font-medium">{label}</span>
+        {hint && <span className="block text-xs text-muted">{hint}</span>}
+      </label>
+    </div>
   )
 }
