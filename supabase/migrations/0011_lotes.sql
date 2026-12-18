@@ -9,7 +9,7 @@
 -- Qualquer membro da empresa pode registrar. p_chave evita registro duplicado
 -- (duplo clique / reenvio): repetir a mesma chave devolve o lote já criado.
 -- -----------------------------------------------------------------------------
-create function public.registrar_lote(
+create or replace function public.registrar_lote(
   p_empresa uuid,
   p_produto uuid,
   p_numero_lote text,
@@ -93,7 +93,7 @@ end $$;
 --   p_situacao: todos (com saldo) | vencidos | a_vencer (usa p_dias) | sem_validade | esgotados
 --   fefo_posicao: 1 = o lote que deve sair primeiro daquele produto.
 -- -----------------------------------------------------------------------------
-create function public.listar_lotes(
+create or replace function public.listar_lotes(
   p_empresa uuid,
   p_produto uuid default null,
   p_situacao text default 'todos',
@@ -181,7 +181,7 @@ end $$;
 -- -----------------------------------------------------------------------------
 -- historico_lote: todas as movimentações de um lote, da mais recente à mais antiga.
 -- -----------------------------------------------------------------------------
-create function public.historico_lote(p_empresa uuid, p_lote uuid) returns jsonb
+create or replace function public.historico_lote(p_empresa uuid, p_lote uuid) returns jsonb
 language plpgsql stable set search_path = '' as $$
 begin
   if p_empresa is null or p_empresa not in (select public.empresas_do_usuario()) then

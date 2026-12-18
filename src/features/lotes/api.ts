@@ -47,7 +47,7 @@ function db() {
 }
 
 /** Mensagens escritas pelas funções do servidor (códigos 22023/23503) já são claras para o usuário. */
-function erroRpc(e: { code?: string; message?: string }): Error {
+export function erroRpc(e: { code?: string; message?: string }): Error {
   if ((e.code === '22023' || e.code === '23503') && e.message) return new Error(e.message)
   return new Error(mensagemErro(e))
 }
