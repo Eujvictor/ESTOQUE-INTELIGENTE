@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/*
+ * Identidade visual "Verde Tecnológico".
+ * Todas as cores da interface vêm destas variáveis. Para criar o modo escuro,
+ * basta preencher o bloco [data-theme='dark'] — nenhum componente precisa mudar.
+ */
+:root {
+  /* Paleta oficial */
+  --petroleo: #123b35;
+  --esmeralda: #20a879;
+  --verde-claro: #a7dcc5;
+  --fundo: #f4f7f5;
+  --grafite: #202b29;
+  --amarelo: #e5a52b;
+  --vermelho: #dc5555;
+
+  /* Papéis semânticos (claro) */
+  --bg: var(--fundo);
+  --surface: #ffffff;
+  --border: #dbe4e0;
+  --text: var(--grafite);
+  --text-muted: #566763;
+
+  --sidebar: var(--petroleo);
+  --sidebar-text: #cfe3dc;
+  --sidebar-active: rgb(167 220 197 / 0.16);
+
+  --primary: var(--esmeralda);
+  --primary-hover: #1b9468;
+  --on-primary: #06231d; /* texto escuro: contraste AA sobre o esmeralda */
+  --primary-soft: var(--verde-claro);
+  --primary-soft-text: #0d3a30;
+
+  /* Alertas — significado fixo em todo o sistema */
+  --warning: var(--amarelo);
+  --warning-soft: #fbf0d6;
+  --warning-text: #6b4800;
+  --danger: var(--vermelho);
+  --danger-soft: #fbe5e5;
+  --danger-text: #922b2b;
+
+  --elev-card: 0 1px 2px rgb(18 59 53 / 0.06), 0 2px 8px rgb(18 59 53 / 0.04);
+  --elev-pop: 0 8px 28px rgb(18 59 53 / 0.18);
+}
+
+/* Modo escuro: reservado para uma fase futura (valores ainda não definidos). */
+/* [data-theme='dark'] { ... } */
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-text: var(--sidebar-text);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-text: var(--primary-soft-text);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-text: var(--warning-text);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-text: var(--danger-text);
+  --color-petroleo: var(--petroleo);
+
+  --radius-card: 0.75rem;
+  --shadow-card: var(--elev-card);
+  --shadow-pop: var(--elev-pop);
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(18 59 53 / 0.45);
+}

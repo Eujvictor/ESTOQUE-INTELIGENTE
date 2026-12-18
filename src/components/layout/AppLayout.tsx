@@ -1,0 +1,119 @@
+import { Bell, CalendarClock, ClipboardList, LayoutDashboard, Menu, Package, Warehouse, X } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, Outlet } from 'react-router-dom'
+import { cn } from '../../lib/cn'
+import { Brand, Sidebar } from './Sidebar'
+
+const bottomItems: Array<{ label: string; path: string; icon: LucideIcon }> = [
+  { label: 'Início', path: '/', icon: LayoutDashboard },
+  { label: 'Produtos', path: '/produtos', icon: Package },
+  { label: 'Validades', path: '/validades', icon: CalendarClock },
+  { label: 'Tarefas', path: '/tarefas', icon: ClipboardList },
+]
+
+export function AppLayout() {
+  const [drawer, setDrawer] = useState(false)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const d = dialogRef.current
+    if (!d) return
+    if (drawer && !d.open) d.showModal()
+    if (!drawer && d.open) d.close()
+  }, [drawer])
+
+  return (
+    <div className="min-h-dvh">
+      {/* Sidebar: só ícones em tablet (md), completa em computador (lg) */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[4.5rem] flex-col bg-sidebar pt-5 md:flex lg:w-64">
+        <div className="mb-3 px-5 lg:px-6">
+          <Brand full={false} />
+        </div>
+        <Sidebar />
+      </aside>
+
+      <div className="md:pl-[4.5rem] lg:pl-64">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur md:px-8">
+          <div className="flex items-center gap-2.5 md:hidden">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-on-primary">
+              <Warehouse size={18} aria-hidden />
+            </span>
+            <p className="text-sm font-semibold">Estoque Inteligente</p>
+          </div>
+          <div className="hidden md:block" />
+          <NavLink
+            to="/notificacoes"
+            aria-label="Notificações"
+            className="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-bg hover:text-text"
+          >
+            <Bell size={20} strokeWidth={1.75} aria-hidden />
+          </NavLink>
+        </header>
+
+        <main className="mx-auto max-w-6xl px-4 py-6 pb-28 md:px-8 md:pb-10">
+          <Outlet />
+        </main>
+      </div>
+
+      {/* Menu inferior (celular) */}
+      <nav
+        aria-label="Atalhos"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        {bottomItems.map(({ label, path, icon: Icon }) => (
+          <NavLink
+            key={path}
+            to={path}
+            end={path === '/'}
+            className={({ isActive }) =>
+              cn('flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium', isActive ? 'text-petroleo' : 'text-muted')
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <span className={cn('flex h-7 w-12 items-center justify-center rounded-full', isActive && 'bg-primary-soft')}>
+                  <Icon size={20} strokeWidth={1.75} aria-hidden />
+                </span>
+                {label}
+              </>
+            )}
+          </NavLink>
+        ))}
+        <button
+          type="button"
+          onClick={() => setDrawer(true)}
+          className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted"
+        >
+          <span className="flex h-7 w-12 items-center justify-center">
+            <Menu size={20} strokeWidth={1.75} aria-hidden />
+          </span>
+          Menu
+        </button>
+      </nav>
+
+      {/* Gaveta com o menu completo (celular) */}
+      <dialog
+        ref={dialogRef}
+        onClose={() => setDrawer(false)}
+        onClick={(e) => e.target === dialogRef.current && setDrawer(false)}
+        className="m-0 h-dvh max-h-none w-72 max-w-[85vw] bg-sidebar p-0 text-white"
+      >
+        <div className="flex items-center justify-between px-5 pb-3 pt-5">
+          <Brand />
+          <button
+            type="button"
+            onClick={() => setDrawer(false)}
+            aria-label="Fechar menu"
+            className="flex size-11 items-center justify-center rounded-lg text-sidebar-text hover:bg-sidebar-active"
+          >
+            <X size={20} aria-hidden />
+          </button>
+        </div>
+        <div className="h-[calc(100dvh-5rem)]">
+          <Sidebar full onNavigate={() => setDrawer(false)} />
+        </div>
+      </dialog>
+    </div>
+  )
+}
