@@ -1,4 +1,4 @@
-import { ImagePlus, Trash2 } from 'lucide-react'
+import { Camera, ImagePlus, Info, Search, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
@@ -8,6 +8,8 @@ import { useToast } from '../../components/ui/Toast'
 import { FormError } from '../auth/AuthShell'
 import { atualizarProduto, buscarPorCodigo, criarProduto, enviarImagem, REGEX_CODIGO, removerImagem } from './api'
 import type { Categoria, DadosProduto, Produto, Unidade } from './api'
+import { buscarProdutoExterno } from '../../services/produtoExterno'
+import { BarcodeScanner } from './BarcodeScanner'
 import { prepararImagem } from './imagem'
 
 interface ProdutoFormProps {
@@ -43,6 +45,9 @@ export function ProdutoForm({ produto, empresaId, userId, categorias, unidades, 
   const inputArquivo = useRef<HTMLInputElement>(null)
 
   const [erroCodigo, setErroCodigo] = useState<string | null>(null)
+  const [aviso, setAviso] = useState<string | null>(null)
+  const [buscando, setBuscando] = useState(false)
+  const [camera, setCamera] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
 
@@ -70,8 +75,8 @@ export function ProdutoForm({ produto, empresaId, userId, categorias, unidades, 
   }
 
   /** Valida o formato e avisa se o código já pertence a outro produto. */
-  async function verificarCodigo(): Promise<boolean> {
-    const c = codigo.trim()
+  async function verificarCodigo(valor = codigo): Promise<boolean> {
+    const c = valor.trim()
     setErroCodigo(null)
     if (!c) return true
     if (!REGEX_CODIGO.test(c)) {
@@ -89,6 +94,37 @@ export function ProdutoForm({ produto, empresaId, userId, categorias, unidades, 
       return false
     }
     return true
+  }
+
+  /** Procura o produto na base externa e preenche SÓ os campos que ainda estão vazios. */
+  async function buscarDados(codigoParaBuscar = codigo) {
+    const c = codigoParaBuscar.trim()
+    setAviso(null)
+    if (!c) return setErroCodigo('Digite ou leia um código de barras primeiro.')
+    if (!(await verificarCodigo(c))) return
+    setBuscando(true)
+    try {
+      const achado = await buscarProdutoExterno(c)
+      if (!achado) {
+        setAviso('Produto não encontrado na base externa. Preencha os dados manualmente.')
+        return
+      }
+      if (!nome.trim()) setNome(achado.nome)
+      if (!marca.trim() && achado.marca) setMarca(achado.marca)
+      if (!descricao.trim() && achado.descricao) setDescricao(achado.descricao)
+      setAviso(`Dados sugeridos pelo ${achado.fonte} (base colaborativa, pode haver erros). Confira e corrija antes de salvar.`)
+    } catch (e) {
+      setAviso(e instanceof Error ? e.message : 'Não foi possível consultar a base de produtos.')
+    } finally {
+      setBuscando(false)
+    }
+  }
+
+  function codigoLido(lido: string) {
+    setCamera(false)
+    setCodigo(lido)
+    if (!produto) void buscarDados(lido)
+    else void verificarCodigo(lido)
   }
 
   async function enviar(e: FormEvent) {
@@ -154,21 +190,35 @@ export function ProdutoForm({ produto, empresaId, userId, categorias, unidades, 
       }
     >
       <form id="form-produto" onSubmit={enviar} className="flex flex-col gap-4" noValidate>
-        <Input label="Nome do produto *" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={160} autoFocus />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Input label="Marca" value={marca} onChange={(e) => setMarca(e.target.value)} maxLength={80} />
+        <div className="flex flex-col gap-2">
           <Input
             label="Código de barras"
             inputMode="numeric"
             value={codigo}
             error={erroCodigo ?? undefined}
-            hint={erroCodigo ? undefined : 'Digite, ou use um leitor e ele preenche sozinho.'}
-            onChange={(e) => { setCodigo(e.target.value); setErroCodigo(null) }}
+            hint={erroCodigo ? undefined : 'Use o leitor, a câmera ou digite. Depois confira os dados abaixo.'}
+            onChange={(e) => { setCodigo(e.target.value); setErroCodigo(null); setAviso(null) }}
             onBlur={() => void verificarCodigo()}
             // Leitores externos "digitam" o código e apertam Enter: não deve enviar o formulário.
-            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void verificarCodigo() } }}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (!produto && !nome.trim()) void buscarDados(); else void verificarCodigo() } }}
             maxLength={32}
+            autoFocus={!produto}
           />
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setCamera(true)} icon={<Camera size={18} aria-hidden />}>Ler com a câmera</Button>
+            <Button variant="secondary" onClick={() => void buscarDados()} disabled={buscando} icon={<Search size={18} aria-hidden />}>
+              {buscando ? 'Buscando...' : 'Buscar dados do produto'}
+            </Button>
+          </div>
+          {aviso && (
+            <p role="status" className="flex items-start gap-2 rounded-lg bg-primary-soft/50 px-3 py-2 text-sm text-primary-soft-text">
+              <Info size={18} className="mt-0.5 shrink-0" aria-hidden /> {aviso}
+            </p>
+          )}
+        </div>
+        <Input label="Nome do produto *" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={160} autoFocus={!!produto} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input label="Marca" value={marca} onChange={(e) => setMarca(e.target.value)} maxLength={80} />
           <Select label="Categoria" value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>
             <option value="">Sem categoria</option>
             {categorias.filter((c) => c.ativa || c.id === categoriaId).map((c) => (
@@ -219,6 +269,7 @@ export function ProdutoForm({ produto, empresaId, userId, categorias, unidades, 
         <Checkbox label="Produto ativo" hint="Produtos inativos ficam fora das listas de trabalho." checked={ativo} onChange={(e) => setAtivo(e.target.checked)} />
         <FormError message={erro} />
       </form>
+      {camera && <BarcodeScanner onDetected={codigoLido} onClose={() => setCamera(false)} />}
     </Modal>
   )
 }

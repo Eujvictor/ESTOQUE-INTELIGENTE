@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight, Package, PackagePlus, Pencil, Power, Search } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { ChevronLeft, ChevronRight, FileSpreadsheet, Package, PackagePlus, Pencil, Power, Search } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
@@ -14,6 +14,9 @@ import { useAuth } from '../auth/authContext'
 import { atualizarProduto, listarCategorias, listarProdutos, listarUnidades, POR_PAGINA, urlsDasImagens } from './api'
 import type { Categoria, FiltroProdutos, Produto, Unidade } from './api'
 import { ProdutoForm } from './ProdutoForm'
+
+// Carregada só quando o usuário clica em "Importar planilha" (traz as bibliotecas de CSV/Excel).
+const ImportarProdutosModal = lazy(() => import('./ImportarProdutosModal').then((m) => ({ default: m.ImportarProdutosModal })))
 
 function Miniatura({ url }: { url?: string }) {
   return (
@@ -47,6 +50,7 @@ export function ProdutosPage() {
   const [formAberto, setFormAberto] = useState(false)
   const [editando, setEditando] = useState<Produto | null>(null)
   const [desativando, setDesativando] = useState<Produto | null>(null)
+  const [importando, setImportando] = useState(false)
 
   // Espera o usuário parar de digitar antes de buscar.
   useEffect(() => {
@@ -132,7 +136,12 @@ export function ProdutosPage() {
       <PageHeader
         title="Produtos"
         description="Cadastro dos produtos do seu estabelecimento."
-        actions={<Button icon={<PackagePlus size={18} aria-hidden />} onClick={() => { setEditando(null); setFormAberto(true) }}>Novo produto</Button>}
+        actions={
+          <>
+            {podeEditar && <Button variant="secondary" icon={<FileSpreadsheet size={18} aria-hidden />} onClick={() => setImportando(true)}>Importar planilha</Button>}
+            <Button icon={<PackagePlus size={18} aria-hidden />} onClick={() => { setEditando(null); setFormAberto(true) }}>Novo produto</Button>
+          </>
+        }
       />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_12rem_10rem]">
@@ -195,6 +204,17 @@ export function ProdutosPage() {
           onClose={() => setFormAberto(false)}
           onSaved={() => { setFormAberto(false); recarregar() }}
         />
+      )}
+
+      {importando && user && (
+        <Suspense fallback={null}>
+          <ImportarProdutosModal
+            empresaId={empresaId}
+            userId={user.id}
+            onClose={() => setImportando(false)}
+            onImported={recarregar}
+            />
+        </Suspense>
       )}
 
       <ConfirmDialog

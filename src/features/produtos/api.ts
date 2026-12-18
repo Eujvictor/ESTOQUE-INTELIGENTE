@@ -38,8 +38,7 @@ export interface FiltroProdutos {
 }
 
 export const POR_PAGINA = 25
-/** Mesma regra do banco (constraint em produtos.codigo_barras). */
-export const REGEX_CODIGO = /^[0-9A-Za-z-]{4,32}$/
+export { REGEX_CODIGO } from './validacao'
 
 function db() {
   if (!supabase) throw new Error('Sistema não configurado.')
@@ -140,4 +139,70 @@ export async function urlsDasImagens(paths: string[]): Promise<Record<string, st
   const mapa: Record<string, string> = {}
   for (const item of data ?? []) if (item.path && item.signedUrl) mapa[item.path] = item.signedUrl
   return mapa
+}
+
+// ---- Importação em lote ----
+
+export async function codigosExistentes(codigos: string[]): Promise<Set<string>> {
+  const achados = new Set<string>()
+  for (let i = 0; i < codigos.length; i += 100) {
+    const { data, error } = await db().from('produtos').select('codigo_barras').in('codigo_barras', codigos.slice(i, i + 100))
+    if (error) throw new Error(mensagemErro(error))
+    for (const r of data) if (r.codigo_barras) achados.add(r.codigo_barras)
+  }
+  return achados
+}
+
+export interface ResultadoImportacao {
+  importados: number
+  falhas: Array<{ nome: string; motivo: string }>
+  categoriasCriadas: number
+}
+
+export interface ItemImportar {
+  nome: string
+  marca: string | null
+  codigo_barras: string | null
+  categoria: string | null
+  unidade_id: string | null
+  descricao: string | null
+  estoque_minimo: number
+  estoque_maximo: number | null
+}
+
+const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+
+export async function importarProdutos(empresaId: string, userId: string, itens: ItemImportar[]): Promise<ResultadoImportacao> {
+  // 1) Categorias: reaproveita as existentes e cria as que faltam.
+  let categorias = await listarCategorias()
+  const faltantes = [...new Map(
+    itens.map((i) => i.categoria).filter((c): c is string => !!c)
+      .filter((c) => !categorias.some((e) => norm(e.nome) === norm(c)))
+      .map((c) => [norm(c), c] as const),
+  ).values()]
+  if (faltantes.length > 0) {
+    const { error } = await db().from('categorias').insert(faltantes.map((nome) => ({ empresa_id: empresaId, nome })))
+    if (error) throw new Error(mensagemErro(error))
+    categorias = await listarCategorias()
+  }
+  const idDaCategoria = (nome: string | null) => (nome ? categorias.find((c) => norm(c.nome) === norm(nome))?.id ?? null : null)
+
+  // 2) Produtos em lotes de 200; se um lote falhar, tenta um a um para isolar o problema.
+  const linhas = itens.map((i) => ({
+    empresa_id: empresaId, criado_por: userId, nome: i.nome, marca: i.marca, codigo_barras: i.codigo_barras,
+    categoria_id: idDaCategoria(i.categoria), unidade_id: i.unidade_id, descricao: i.descricao,
+    estoque_minimo: i.estoque_minimo, estoque_maximo: i.estoque_maximo, controla_validade: true, ativo: true,
+  }))
+  const resultado: ResultadoImportacao = { importados: 0, falhas: [], categoriasCriadas: faltantes.length }
+  for (let i = 0; i < linhas.length; i += 200) {
+    const lote = linhas.slice(i, i + 200)
+    const { error } = await db().from('produtos').insert(lote)
+    if (!error) { resultado.importados += lote.length; continue }
+    for (const l of lote) {
+      const { error: e1 } = await db().from('produtos').insert(l)
+      if (e1) resultado.falhas.push({ nome: l.nome, motivo: mensagemErro(e1) })
+      else resultado.importados += 1
+    }
+  }
+  return resultado
 }
