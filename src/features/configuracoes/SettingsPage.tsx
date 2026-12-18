@@ -10,6 +10,7 @@ import { supabase } from '../../lib/supabase'
 import { papelLabel } from '../../types/auth'
 import { FormError } from '../auth/AuthShell'
 import { useAuth } from '../auth/authContext'
+import { AlertasValidadeCard } from './AlertasValidadeCard'
 
 export function SettingsPage() {
   const { vinculo, nome, user, recarregar } = useAuth()
@@ -68,6 +69,9 @@ export function SettingsPage() {
             <dd>{vinculo && <Badge tone="ok">{papelLabel[vinculo.papel]}</Badge>}</dd>
           </dl>
         </Card>
+        <div className="lg:col-span-2">
+          <AlertasValidadeCard />
+        </div>
       </div>
     </>
   )
