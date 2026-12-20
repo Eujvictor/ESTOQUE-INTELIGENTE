@@ -11,6 +11,8 @@ import { Input, Select } from '../../components/ui/Field'
 import { useToast } from '../../components/ui/Toast'
 import { formatNumber } from '../../lib/format'
 import { useAuth } from '../auth/authContext'
+import { listarLocais } from '../localizacoes/api'
+import type { Local } from '../localizacoes/api'
 import { atualizarProduto, listarCategorias, listarProdutos, listarUnidades, POR_PAGINA, urlsDasImagens } from './api'
 import type { Categoria, FiltroProdutos, Produto, Unidade } from './api'
 import { ProdutoForm } from './ProdutoForm'
@@ -44,6 +46,7 @@ export function ProdutosPage() {
   const [urls, setUrls] = useState<Record<string, string>>({})
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [unidades, setUnidades] = useState<Unidade[]>([])
+  const [locais, setLocais] = useState<Local[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
 
@@ -62,9 +65,9 @@ export function ProdutosPage() {
   }, [busca])
 
   useEffect(() => {
-    void Promise.all([listarCategorias(), listarUnidades()])
-      .then(([c, u]) => { setCategorias(c); setUnidades(u) })
-      .catch(() => setErro('Não foi possível carregar categorias e unidades.'))
+    void Promise.all([listarCategorias(), listarUnidades(), listarLocais()])
+      .then(([c, u, l]) => { setCategorias(c); setUnidades(u); setLocais(l) })
+      .catch(() => setErro('Não foi possível carregar categorias, unidades e locais.'))
   }, [versao])
 
   useEffect(() => {
@@ -200,6 +203,7 @@ export function ProdutosPage() {
           userId={user.id}
           categorias={categorias}
           unidades={unidades}
+          locais={locais}
           imagemAtualUrl={editando?.imagem_path ? urls[editando.imagem_path] : undefined}
           onClose={() => setFormAberto(false)}
           onSaved={() => { setFormAberto(false); recarregar() }}

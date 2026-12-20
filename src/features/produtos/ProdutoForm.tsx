@@ -6,6 +6,7 @@ import { Checkbox, Input, Select, Textarea } from '../../components/ui/Field'
 import { Modal } from '../../components/ui/Modal'
 import { useToast } from '../../components/ui/Toast'
 import { FormError } from '../auth/AuthShell'
+import type { Local } from '../localizacoes/api'
 import { atualizarProduto, buscarPorCodigo, criarProduto, enviarImagem, REGEX_CODIGO, removerImagem } from './api'
 import type { Categoria, DadosProduto, Produto, Unidade } from './api'
 import { buscarProdutoExterno } from '../../services/produtoExterno'
@@ -18,13 +19,14 @@ interface ProdutoFormProps {
   userId: string
   categorias: Categoria[]
   unidades: Unidade[]
+  locais: Local[]
   /** URL (assinada) da imagem atual, se houver. */
   imagemAtualUrl?: string
   onSaved: () => void
   onClose: () => void
 }
 
-export function ProdutoForm({ produto, empresaId, userId, categorias, unidades, imagemAtualUrl, onSaved, onClose }: ProdutoFormProps) {
+export function ProdutoForm({ produto, empresaId, userId, categorias, unidades, locais, imagemAtualUrl, onSaved, onClose }: ProdutoFormProps) {
   const toast = useToast()
   const [nome, setNome] = useState(produto?.nome ?? '')
   const [marca, setMarca] = useState(produto?.marca ?? '')
@@ -33,6 +35,7 @@ export function ProdutoForm({ produto, empresaId, userId, categorias, unidades, 
   const [unidadeId, setUnidadeId] = useState(
     produto?.unidade_id ?? unidades.find((u) => u.sigla === 'UN')?.id ?? '',
   )
+  const [localId, setLocalId] = useState(produto?.localizacao_id ?? '')
   const [descricao, setDescricao] = useState(produto?.descricao ?? '')
   const [minimo, setMinimo] = useState(String(produto?.estoque_minimo ?? 0))
   const [maximo, setMaximo] = useState(produto?.estoque_maximo != null ? String(produto.estoque_maximo) : '')
@@ -151,6 +154,7 @@ export function ProdutoForm({ produto, empresaId, userId, categorias, unidades, 
         codigo_barras: codigo.trim() || null,
         categoria_id: categoriaId || null,
         unidade_id: unidadeId || null,
+        localizacao_id: localId || null,
         descricao: descricao.trim() || null,
         imagem_path: imagemPath,
         estoque_minimo: min,
@@ -228,6 +232,12 @@ export function ProdutoForm({ produto, empresaId, userId, categorias, unidades, 
           <Select label="Unidade de medida" value={unidadeId} onChange={(e) => setUnidadeId(e.target.value)}>
             <option value="">Não informada</option>
             {unidades.map((u) => <option key={u.id} value={u.id}>{u.nome} ({u.sigla})</option>)}
+          </Select>
+          <Select label="Localização padrão" value={localId} onChange={(e) => setLocalId(e.target.value)} hint="Novos lotes entram neste local. Os que já existem não mudam.">
+            <option value="">Não definida</option>
+            {locais.filter((l) => l.ativa || l.id === localId).map((l) => (
+              <option key={l.id} value={l.id}>{l.nome}{l.ativa ? '' : ' (inativo)'}</option>
+            ))}
           </Select>
           <Input label="Estoque mínimo" type="number" min={0} step="any" value={minimo} onChange={(e) => setMinimo(e.target.value)} hint="Abaixo disso, o produto entra em alerta." />
           <Input label="Estoque máximo" type="number" min={0} step="any" value={maximo} onChange={(e) => setMaximo(e.target.value)} hint="Opcional." />

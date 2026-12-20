@@ -20,6 +20,8 @@ export interface Produto {
   codigo_barras: string | null
   categoria_id: string | null
   unidade_id: string | null
+  /** Local padrão: lotes novos deste produto entram aqui. */
+  localizacao_id: string | null
   descricao: string | null
   imagem_path: string | null
   estoque_minimo: number

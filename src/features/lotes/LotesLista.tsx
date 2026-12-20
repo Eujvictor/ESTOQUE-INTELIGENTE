@@ -1,4 +1,4 @@
-import { CalendarClock, ChevronLeft, ChevronRight, History, Layers, Search } from 'lucide-react'
+import { ArrowLeftRight, CalendarClock, ChevronLeft, ChevronRight, History, Layers, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Badge } from '../../components/ui/Badge'
 import type { StatusTone } from '../../components/ui/Badge'
@@ -8,6 +8,9 @@ import type { Column } from '../../components/ui/DataTable'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { formatarData, textoPrazo } from '../../lib/datas'
 import { formatNumber } from '../../lib/format'
+import { listarLocais, locaisDosLotes } from '../localizacoes/api'
+import type { Local } from '../localizacoes/api'
+import { TransferirModal } from '../localizacoes/TransferirModal'
 import { listarLotes, LOTES_POR_PAGINA } from './api'
 import type { FiltroLotes, Lote } from './api'
 import { HistoricoLoteModal } from './HistoricoLoteModal'
@@ -39,6 +42,9 @@ export function LotesLista({ empresaId, filtro, alertaDias, versao, vazio }: Pro
   const [erro, setErro] = useState<string | null>(null)
   const [tentativa, setTentativa] = useState(0)
   const [historico, setHistorico] = useState<Lote | null>(null)
+  const [locais, setLocais] = useState<Local[]>([])
+  const [localDoLote, setLocalDoLote] = useState<Record<string, string | null>>({})
+  const [transferindo, setTransferindo] = useState<Lote | null>(null)
   const maiorAlerta = alertaDias[alertaDias.length - 1] ?? 0
   const { situacao: sit, dias, busca, produtoId } = filtro
 
@@ -54,6 +60,15 @@ export function LotesLista({ empresaId, filtro, alertaDias, versao, vazio }: Pro
     return () => { atual = false }
   }, [empresaId, sit, dias, busca, produtoId, pagina, versao, tentativa])
 
+  // Onde cada lote da página está guardado.
+  useEffect(() => {
+    let atual = true
+    Promise.all([listarLocais(), locaisDosLotes(itens.map((l) => l.id))])
+      .then(([l, mapa]) => { if (atual) { setLocais(l); setLocalDoLote(mapa) } })
+      .catch((e: Error) => { if (atual) setErro(e.message) })
+    return () => { atual = false }
+  }, [itens])
+
   const colunas: Column<Lote>[] = [
     {
       key: 'produto', header: 'Produto', primary: true,
@@ -65,6 +80,7 @@ export function LotesLista({ empresaId, filtro, alertaDias, versao, vazio }: Pro
       ),
     },
     { key: 'lote', header: 'Lote', render: (l) => l.numero_lote },
+    { key: 'local', header: 'Local', render: (l) => locais.find((x) => x.id === localDoLote[l.id])?.nome ?? '—' },
     {
       key: 'validade', header: 'Validade',
       render: (l) => (
@@ -84,11 +100,18 @@ export function LotesLista({ empresaId, filtro, alertaDias, versao, vazio }: Pro
     },
     { key: 'sit', header: 'Situação', render: (l) => { const s = situacao(l, maiorAlerta); return <Badge tone={s.tone}>{s.texto}</Badge> } },
     {
-      key: 'acoes', header: 'Histórico', align: 'right',
+      key: 'acoes', header: 'Ações', align: 'right',
       render: (l) => (
+        <span className="inline-flex gap-1">
+        {l.quantidade_disponivel > 0 && (
+          <Button variant="ghost" className="min-h-10 px-2" aria-label={`Transferir lote ${l.numero_lote}`} title="Transferir" onClick={() => setTransferindo(l)}>
+            <ArrowLeftRight size={18} aria-hidden />
+          </Button>
+        )}
         <Button variant="ghost" className="min-h-10 px-2" aria-label={`Ver histórico do lote ${l.numero_lote}`} title="Histórico" onClick={() => setHistorico(l)}>
           <History size={18} aria-hidden />
         </Button>
+        </span>
       ),
     },
   ]
@@ -117,6 +140,15 @@ export function LotesLista({ empresaId, filtro, alertaDias, versao, vazio }: Pro
             <Button variant="secondary" className="min-h-10 px-2" aria-label="Próxima página" disabled={pagina + 1 >= totalPaginas} onClick={() => setPagina((p) => p + 1)}><ChevronRight size={18} aria-hidden /></Button>
           </span>
         </div>
+      )}
+      {transferindo && (
+        <TransferirModal
+          empresaId={empresaId}
+          lote={{ id: transferindo.id, produto: transferindo.produto_nome, numeroLote: transferindo.numero_lote, quantidade: transferindo.quantidade_disponivel, localId: localDoLote[transferindo.id] ?? null }}
+          locais={locais}
+          onClose={() => setTransferindo(null)}
+          onDone={() => { setTransferindo(null); setTentativa((t) => t + 1) }}
+        />
       )}
       {historico && <HistoricoLoteModal empresaId={empresaId} lote={historico} onClose={() => setHistorico(null)} />}
     </>

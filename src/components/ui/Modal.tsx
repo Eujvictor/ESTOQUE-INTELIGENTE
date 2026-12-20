@@ -26,6 +26,7 @@ export function Modal({ title, onClose, children, footer }: ModalProps) {
       ref={ref}
       onCancel={(e) => {
         e.preventDefault()
+        e.stopPropagation() // com uma janela sobre outra, Esc fecha só a de cima
         onClose()
       }}
       className="m-auto flex max-h-[92dvh] w-[min(94vw,40rem)] flex-col rounded-card border border-border bg-surface p-0 text-text shadow-pop"

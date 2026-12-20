@@ -15,6 +15,8 @@ import { CategoriasPage } from '../features/categorias/CategoriasPage'
 import { EntradaNovaPage } from '../features/entradas/EntradaNovaPage'
 import { EntradasPage } from '../features/entradas/EntradasPage'
 import { FornecedoresPage } from '../features/fornecedores/FornecedoresPage'
+import { LocalizacoesPage } from '../features/localizacoes/LocalizacoesPage'
+import { ReposicaoPage } from '../features/reposicao/ReposicaoPage'
 import { MovimentacoesPage } from '../features/movimentacoes/MovimentacoesPage'
 import { LotesPage } from '../features/lotes/LotesPage'
 import { ValidadesPage } from '../features/lotes/ValidadesPage'
@@ -24,7 +26,7 @@ import { ComponentsPage } from '../features/modules/ComponentsPage'
 import { ModulePlaceholder } from '../features/modules/ModulePlaceholder'
 
 // Módulos que já têm página real (os demais mostram o aviso "em desenvolvimento").
-const implemented = new Set(['/', '/configuracoes', '/produtos', '/categorias', '/lotes', '/validades', '/fornecedores', '/entradas', '/movimentacoes'])
+const implemented = new Set(['/', '/configuracoes', '/produtos', '/categorias', '/lotes', '/validades', '/fornecedores', '/entradas', '/movimentacoes', '/localizacoes', '/reposicao'])
 
 export default function App() {
   if (!isSupabaseConfigured) return <SetupNotice />
@@ -63,6 +65,8 @@ export default function App() {
                 <Route path="/entradas" element={<EntradasPage />} />
                 <Route path="/entradas/nova" element={<EntradaNovaPage />} />
                 <Route path="/movimentacoes" element={<MovimentacoesPage />} />
+                <Route path="/localizacoes" element={<LocalizacoesPage />} />
+                <Route path="/reposicao" element={<ReposicaoPage />} />
                 <Route path="/configuracoes" element={<SettingsPage />} />
                 {import.meta.env.DEV && <Route path="/componentes" element={<ComponentsPage />} />}
                 <Route path="*" element={<Navigate to="/" replace />} />
