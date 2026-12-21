@@ -123,9 +123,9 @@ export async function alterarStatusCategoria(id: string, ativa: boolean): Promis
 
 // ---- Imagens (bucket privado "imagens", pasta <empresa_id>/produtos/) ----
 
-export async function enviarImagem(empresaId: string, blob: Blob): Promise<string> {
+export async function enviarImagem(empresaId: string, blob: Blob, pasta: 'produtos' | 'perdas' = 'produtos'): Promise<string> {
   const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/jpeg' ? 'jpg' : 'webp'
-  const path = `${empresaId}/produtos/${crypto.randomUUID()}.${ext}`
+  const path = `${empresaId}/${pasta}/${crypto.randomUUID()}.${ext}`
   const { error } = await db().storage.from('imagens').upload(path, blob, { contentType: blob.type, upsert: false })
   if (error) throw new Error('Não foi possível enviar a imagem. Tente uma foto menor.')
   return path

@@ -15,6 +15,11 @@ import { CategoriasPage } from '../features/categorias/CategoriasPage'
 import { EntradaNovaPage } from '../features/entradas/EntradaNovaPage'
 import { EntradasPage } from '../features/entradas/EntradasPage'
 import { FornecedoresPage } from '../features/fornecedores/FornecedoresPage'
+import { EquipePage } from '../features/equipe/EquipePage'
+import { NotificacoesPage } from '../features/notificacoes/NotificacoesPage'
+import { NotificacoesProvider } from '../features/notificacoes/NotificacoesProvider'
+import { PerdasPage } from '../features/perdas/PerdasPage'
+import { TarefasPage } from '../features/tarefas/TarefasPage'
 import { LocalizacoesPage } from '../features/localizacoes/LocalizacoesPage'
 import { ReposicaoPage } from '../features/reposicao/ReposicaoPage'
 import { MovimentacoesPage } from '../features/movimentacoes/MovimentacoesPage'
@@ -26,7 +31,7 @@ import { ComponentsPage } from '../features/modules/ComponentsPage'
 import { ModulePlaceholder } from '../features/modules/ModulePlaceholder'
 
 // Módulos que já têm página real (os demais mostram o aviso "em desenvolvimento").
-const implemented = new Set(['/', '/configuracoes', '/produtos', '/categorias', '/lotes', '/validades', '/fornecedores', '/entradas', '/movimentacoes', '/localizacoes', '/reposicao'])
+const implemented = new Set(['/', '/configuracoes', '/produtos', '/categorias', '/lotes', '/validades', '/fornecedores', '/entradas', '/movimentacoes', '/localizacoes', '/reposicao', '/perdas', '/tarefas', '/usuarios', '/notificacoes'])
 
 export default function App() {
   if (!isSupabaseConfigured) return <SetupNotice />
@@ -50,7 +55,7 @@ export default function App() {
             </Route>
 
             <Route element={<RequireCompany />}>
-              <Route element={<AppLayout />}>
+              <Route element={<NotificacoesProvider><AppLayout /></NotificacoesProvider>}>
                 {allModules
                   .filter((m) => !implemented.has(m.path))
                   .map((m) => (
@@ -67,6 +72,10 @@ export default function App() {
                 <Route path="/movimentacoes" element={<MovimentacoesPage />} />
                 <Route path="/localizacoes" element={<LocalizacoesPage />} />
                 <Route path="/reposicao" element={<ReposicaoPage />} />
+                <Route path="/perdas" element={<PerdasPage />} />
+                <Route path="/tarefas" element={<TarefasPage />} />
+                <Route path="/usuarios" element={<EquipePage />} />
+                <Route path="/notificacoes" element={<NotificacoesPage />} />
                 <Route path="/configuracoes" element={<SettingsPage />} />
                 {import.meta.env.DEV && <Route path="/componentes" element={<ComponentsPage />} />}
                 <Route path="*" element={<Navigate to="/" replace />} />

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { cn } from '../../lib/cn'
 import { useAuth } from '../../features/auth/authContext'
+import { useNotificacoes } from '../../features/notificacoes/notificacoesContext'
 import { Brand, Sidebar } from './Sidebar'
 
 const bottomItems: Array<{ label: string; path: string; icon: LucideIcon }> = [
@@ -15,6 +16,7 @@ const bottomItems: Array<{ label: string; path: string; icon: LucideIcon }> = [
 
 export function AppLayout() {
   const { vinculo, nome, signOut } = useAuth()
+  const { naoLidas } = useNotificacoes()
   const [drawer, setDrawer] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
 
@@ -48,10 +50,17 @@ export function AppLayout() {
             <span className="mr-2 hidden max-w-48 truncate text-sm text-muted sm:block">{nome}</span>
             <NavLink
               to="/notificacoes"
-              aria-label="Notificações"
+              aria-label={naoLidas > 0 ? `Notificações (${naoLidas} não lidas)` : 'Notificações'}
               className="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-bg hover:text-text"
             >
-              <Bell size={20} strokeWidth={1.75} aria-hidden />
+              <span className="relative">
+                <Bell size={20} strokeWidth={1.75} aria-hidden />
+                {naoLidas > 0 && (
+                  <span className="absolute -right-2 -top-2 flex min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold leading-4 text-white">
+                    {naoLidas > 99 ? '99+' : naoLidas}
+                  </span>
+                )}
+              </span>
             </NavLink>
             <button
               type="button"
