@@ -48,5 +48,5 @@ primeiro o lote que **vence antes** (regra FEFO), para estragar menos.
 
 ## Visor e foto da validade
 
-- **Visor** (menu Estoque → Visor): lista dos produtos por seção (as categorias), com a validade mais próxima de cada um, saldo e cores de aviso. Atualiza sozinho a cada minuto e tem modo **Tela cheia** para TV. Não mostra preços.
+- **Visor** (menu Estoque → Visor): lista própria do que a empresa vende, **independente do estoque** (não usa produtos, lotes nem quantidades, e nada ali altera o estoque). Dono e gerente criam **seções** (Cervejas 350, Sucos...) e itens. Para lançar: **Ler código** (câmera) ou **Digitar código**; se o item já existe abre o cartão dele, se não existe o sistema sugere o nome pelo código e você escolhe a seção. No cartão, **Adicionar validade** por **Foto da data** ou digitando. Funcionários só lançam e removem validades. Os avisos de vencimento (no sistema e no celular) também valem para as validades do Visor. Tem busca e modo **Tela cheia**.
 - **Foto da data**: nos formulários de **Novo lote** e **Nova entrada**, toque em **Foto da data**, fotografe a validade da embalagem (de perto, com boa luz) e o sistema sugere a data. **Você sempre confirma ou corrige** antes de usar. Quando a embalagem traz só mês e ano (ex.: "VAL 12/26"), vale o último dia do mês. A foto é lida no próprio celular e não é enviada nem guardada.

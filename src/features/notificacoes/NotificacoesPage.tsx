@@ -1,4 +1,4 @@
-import { Bell, CalendarClock, CheckCheck, ClipboardList, Package } from 'lucide-react'
+import { Bell, CalendarClock, CheckCheck, ClipboardList, MonitorPlay, Package } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -14,8 +14,8 @@ import { listarNotificacoes, marcarLida, marcarTodasLidas } from './api'
 import type { Notificacao } from './api'
 import { useNotificacoes } from './notificacoesContext'
 
-const ICONES: Record<string, LucideIcon> = { validade: CalendarClock, estoque: Package, tarefa: ClipboardList }
-const DESTINOS: Record<string, string> = { lote: '/validades', produto: '/reposicao', tarefa: '/tarefas' }
+const ICONES: Record<string, LucideIcon> = { validade: CalendarClock, estoque: Package, tarefa: ClipboardList, visor: MonitorPlay }
+const DESTINOS: Record<string, string> = { lote: '/validades', produto: '/reposicao', tarefa: '/tarefas', visor_item: '/visor' }
 
 export function NotificacoesPage() {
   const toast = useToast()

@@ -1,24 +1,31 @@
 import { describe, expect, it } from 'vitest'
-import { agruparPorSecao, situacaoDoItem } from './api'
-import type { ItemVisor } from './api'
+import { acharPorCodigo, contarAtencao, situacaoDoItem } from './api'
+import type { ItemVisor, SecaoVisor } from './api'
 
-const base: ItemVisor = { produto_id: '1', nome: 'X', marca: null, codigo_barras: null, imagem_path: null, categoria: 'A', saldo: 5, lotes: 1, proxima_validade: '2027-01-01', dias_para_vencer: 100, validades: [] }
+const item = (dias: number | null, codigo: string | null = null): ItemVisor => ({
+  id: String(Math.random()), nome: 'X', codigo_barras: codigo,
+  validades: dias === null ? [] : [{ id: 'v', data_validade: '2027-01-01', dias_para_vencer: dias }],
+})
 
 describe('visor', () => {
-  it('classifica pela validade e pelos prazos de alerta', () => {
-    const a = [7, 15, 30, 60]
-    expect(situacaoDoItem({ ...base, dias_para_vencer: -1 }, a)).toBe('vencido')
-    expect(situacaoDoItem({ ...base, dias_para_vencer: 0 }, a)).toBe('critico')
-    expect(situacaoDoItem({ ...base, dias_para_vencer: 7 }, a)).toBe('critico')
-    expect(situacaoDoItem({ ...base, dias_para_vencer: 8 }, a)).toBe('atencao')
-    expect(situacaoDoItem({ ...base, dias_para_vencer: 60 }, a)).toBe('atencao')
-    expect(situacaoDoItem({ ...base, dias_para_vencer: 61 }, a)).toBe('ok')
-    expect(situacaoDoItem({ ...base, dias_para_vencer: null, proxima_validade: null }, a)).toBe('sem_validade')
-    expect(situacaoDoItem({ ...base, saldo: 0 }, a)).toBe('sem_estoque')
+  const a = [7, 15, 30, 60]
+  it('classifica pela validade mais próxima e pelos prazos de alerta', () => {
+    expect(situacaoDoItem(item(-1), a)).toBe('vencido')
+    expect(situacaoDoItem(item(0), a)).toBe('critico')
+    expect(situacaoDoItem(item(7), a)).toBe('critico')
+    expect(situacaoDoItem(item(8), a)).toBe('atencao')
+    expect(situacaoDoItem(item(60), a)).toBe('atencao')
+    expect(situacaoDoItem(item(61), a)).toBe('ok')
+    expect(situacaoDoItem(item(null), a)).toBe('sem_validade')
   })
-  it('agrupa por seção, com "Sem seção" por último', () => {
-    const s = agruparPorSecao([{ ...base, categoria: 'Sem seção' }, { ...base, categoria: 'Sucos' }, { ...base, categoria: 'Cervejas' }, { ...base, categoria: 'Sucos' }])
-    expect(s.map((x) => x.nome)).toEqual(['Cervejas', 'Sucos', 'Sem seção'])
-    expect(s[1].itens).toHaveLength(2)
+  it('acha o item pelo código de barras', () => {
+    const secoes: SecaoVisor[] = [{ id: 's', nome: 'Cervejas', itens: [item(10, '789123'), item(null, '555555')] }]
+    expect(acharPorCodigo(secoes, ' 789123 ')?.secao.nome).toBe('Cervejas')
+    expect(acharPorCodigo(secoes, '000')).toBeNull()
+    expect(acharPorCodigo(secoes, '')).toBeNull()
+  })
+  it('conta os itens que precisam de atenção na seção', () => {
+    const s: SecaoVisor = { id: 's', nome: 'X', itens: [item(-3), item(5), item(40), item(null)] }
+    expect(contarAtencao(s, a)).toBe(2)
   })
 })

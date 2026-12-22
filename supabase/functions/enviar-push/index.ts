@@ -24,7 +24,7 @@ interface Aviso { id: string; tipo: string; titulo: string; mensagem: string | n
 interface Pendencia { usuario_id: string; assinaturas: Assinatura[]; avisos: Aviso[] }
 interface Mensagem { titulo: string; mensagem: string; url: string; tag: string }
 
-const PAGINA: Record<string, string> = { validade: '/validades', estoque: '/reposicao', tarefa: '/tarefas' }
+const PAGINA: Record<string, string> = { validade: '/validades', estoque: '/reposicao', tarefa: '/tarefas', visor: '/visor' }
 
 /** Poucos avisos: um por um. Muitos: um resumo só (ninguém quer 30 notificações de uma vez). */
 export function montarMensagens(avisos: Aviso[]): Mensagem[] {
