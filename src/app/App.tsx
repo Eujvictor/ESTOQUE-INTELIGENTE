@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from '../components/layout/AppLayout'
 import { allModules } from '../components/layout/navigation'
@@ -10,26 +11,28 @@ import { LoginPage } from '../features/auth/LoginPage'
 import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/RecoveryPages'
 import { SetupNotice } from '../features/auth/SetupNotice'
 import { SignupPage } from '../features/auth/SignupPage'
-import { DashboardPage } from '../features/dashboard/DashboardPage'
-import { CategoriasPage } from '../features/categorias/CategoriasPage'
-import { EntradaNovaPage } from '../features/entradas/EntradaNovaPage'
-import { EntradasPage } from '../features/entradas/EntradasPage'
-import { FornecedoresPage } from '../features/fornecedores/FornecedoresPage'
-import { EquipePage } from '../features/equipe/EquipePage'
-import { NotificacoesPage } from '../features/notificacoes/NotificacoesPage'
 import { NotificacoesProvider } from '../features/notificacoes/NotificacoesProvider'
-import { RelatoriosPage } from '../features/relatorios/RelatoriosPage'
-import { PerdasPage } from '../features/perdas/PerdasPage'
-import { TarefasPage } from '../features/tarefas/TarefasPage'
-import { LocalizacoesPage } from '../features/localizacoes/LocalizacoesPage'
-import { ReposicaoPage } from '../features/reposicao/ReposicaoPage'
-import { MovimentacoesPage } from '../features/movimentacoes/MovimentacoesPage'
-import { LotesPage } from '../features/lotes/LotesPage'
-import { ValidadesPage } from '../features/lotes/ValidadesPage'
-import { ProdutosPage } from '../features/produtos/ProdutosPage'
-import { SettingsPage } from '../features/configuracoes/SettingsPage'
-import { ComponentsPage } from '../features/modules/ComponentsPage'
-import { ModulePlaceholder } from '../features/modules/ModulePlaceholder'
+
+// Cada tela é baixada só quando aberta (o sistema inicia bem mais rápido).
+const DashboardPage = lazy(() => import('../features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })))
+const CategoriasPage = lazy(() => import('../features/categorias/CategoriasPage').then((m) => ({ default: m.CategoriasPage })))
+const EntradaNovaPage = lazy(() => import('../features/entradas/EntradaNovaPage').then((m) => ({ default: m.EntradaNovaPage })))
+const EntradasPage = lazy(() => import('../features/entradas/EntradasPage').then((m) => ({ default: m.EntradasPage })))
+const FornecedoresPage = lazy(() => import('../features/fornecedores/FornecedoresPage').then((m) => ({ default: m.FornecedoresPage })))
+const MovimentacoesPage = lazy(() => import('../features/movimentacoes/MovimentacoesPage').then((m) => ({ default: m.MovimentacoesPage })))
+const LocalizacoesPage = lazy(() => import('../features/localizacoes/LocalizacoesPage').then((m) => ({ default: m.LocalizacoesPage })))
+const ReposicaoPage = lazy(() => import('../features/reposicao/ReposicaoPage').then((m) => ({ default: m.ReposicaoPage })))
+const EquipePage = lazy(() => import('../features/equipe/EquipePage').then((m) => ({ default: m.EquipePage })))
+const NotificacoesPage = lazy(() => import('../features/notificacoes/NotificacoesPage').then((m) => ({ default: m.NotificacoesPage })))
+const PerdasPage = lazy(() => import('../features/perdas/PerdasPage').then((m) => ({ default: m.PerdasPage })))
+const TarefasPage = lazy(() => import('../features/tarefas/TarefasPage').then((m) => ({ default: m.TarefasPage })))
+const RelatoriosPage = lazy(() => import('../features/relatorios/RelatoriosPage').then((m) => ({ default: m.RelatoriosPage })))
+const LotesPage = lazy(() => import('../features/lotes/LotesPage').then((m) => ({ default: m.LotesPage })))
+const ValidadesPage = lazy(() => import('../features/lotes/ValidadesPage').then((m) => ({ default: m.ValidadesPage })))
+const ProdutosPage = lazy(() => import('../features/produtos/ProdutosPage').then((m) => ({ default: m.ProdutosPage })))
+const SettingsPage = lazy(() => import('../features/configuracoes/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+const ComponentsPage = lazy(() => import('../features/modules/ComponentsPage').then((m) => ({ default: m.ComponentsPage })))
+const ModulePlaceholder = lazy(() => import('../features/modules/ModulePlaceholder').then((m) => ({ default: m.ModulePlaceholder })))
 
 // Módulos que já têm página real (os demais mostram o aviso "em desenvolvimento").
 const implemented = new Set(['/', '/configuracoes', '/produtos', '/categorias', '/lotes', '/validades', '/fornecedores', '/entradas', '/movimentacoes', '/localizacoes', '/reposicao', '/perdas', '/tarefas', '/usuarios', '/notificacoes', '/relatorios'])
@@ -41,6 +44,7 @@ export default function App() {
     <ToastProvider>
       <AuthProvider>
         <BrowserRouter>
+          <Suspense fallback={<p className="py-20 text-center text-sm text-muted" role="status">Carregando...</p>}>
           <Routes>
             <Route element={<PublicOnly />}>
               <Route path="/entrar" element={<LoginPage />} />
@@ -84,6 +88,7 @@ export default function App() {
               </Route>
             </Route>
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </AuthProvider>
     </ToastProvider>
