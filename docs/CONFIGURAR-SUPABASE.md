@@ -10,16 +10,16 @@
 No painel do Supabase: **SQL Editor → New query**. Para cada arquivo abaixo, **nesta ordem**,
 copie todo o conteúdo, cole no editor e clique em **Run**. Cada um deve terminar com "Success".
 
-1. `supabase/migrations/0001_base.sql`
-2. `supabase/migrations/0002_cadastros.sql`
-3. `supabase/migrations/0003_estoque.sql`
-4. `supabase/migrations/0004_operacao.sql`
-5. `supabase/migrations/0005_auditoria.sql`
-6. `supabase/migrations/0006_rls.sql`
-7. `supabase/migrations/0007_funcoes.sql`
-8. `supabase/migrations/0008_storage.sql`
+**Instalação nova (projeto vazio):** rode **um único arquivo**, `supabase/INSTALAR_TUDO.sql`
+(reúne as migrações 0001 a 0016 já na ordem certa). Cole tudo e clique em **Run**.
 
-Não rode o mesmo arquivo duas vezes (daria erro de "já existe").
+**Projeto que já tem as primeiras migrações:** rode só as que faltam, uma por vez e em ordem
+(`supabase/migrations/0009_...` em diante). As migrações 0011 a 0016 podem ser repetidas sem erro;
+as 0001 a 0010 **não** (dariam erro de "já existe").
+
+Lista completa: 0001 base · 0002 cadastros · 0003 estoque · 0004 operação · 0005 auditoria · 0006 RLS ·
+0007 funções · 0008 armazenamento · 0009 permissões · 0010 dashboard · 0011 lotes · 0012 entradas e saídas ·
+0013 locais e reposição · 0014 perdas, tarefas e equipe · 0015 relatórios · 0016 endurecimento de segurança.
 
 ## 3. Testar o isolamento entre empresas
 Cole `supabase/tests/rls_isolamento.sql` em uma nova query e execute.
