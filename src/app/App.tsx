@@ -18,6 +18,7 @@ import { FornecedoresPage } from '../features/fornecedores/FornecedoresPage'
 import { EquipePage } from '../features/equipe/EquipePage'
 import { NotificacoesPage } from '../features/notificacoes/NotificacoesPage'
 import { NotificacoesProvider } from '../features/notificacoes/NotificacoesProvider'
+import { RelatoriosPage } from '../features/relatorios/RelatoriosPage'
 import { PerdasPage } from '../features/perdas/PerdasPage'
 import { TarefasPage } from '../features/tarefas/TarefasPage'
 import { LocalizacoesPage } from '../features/localizacoes/LocalizacoesPage'
@@ -31,7 +32,7 @@ import { ComponentsPage } from '../features/modules/ComponentsPage'
 import { ModulePlaceholder } from '../features/modules/ModulePlaceholder'
 
 // Módulos que já têm página real (os demais mostram o aviso "em desenvolvimento").
-const implemented = new Set(['/', '/configuracoes', '/produtos', '/categorias', '/lotes', '/validades', '/fornecedores', '/entradas', '/movimentacoes', '/localizacoes', '/reposicao', '/perdas', '/tarefas', '/usuarios', '/notificacoes'])
+const implemented = new Set(['/', '/configuracoes', '/produtos', '/categorias', '/lotes', '/validades', '/fornecedores', '/entradas', '/movimentacoes', '/localizacoes', '/reposicao', '/perdas', '/tarefas', '/usuarios', '/notificacoes', '/relatorios'])
 
 export default function App() {
   if (!isSupabaseConfigured) return <SetupNotice />
@@ -72,6 +73,7 @@ export default function App() {
                 <Route path="/movimentacoes" element={<MovimentacoesPage />} />
                 <Route path="/localizacoes" element={<LocalizacoesPage />} />
                 <Route path="/reposicao" element={<ReposicaoPage />} />
+                <Route path="/relatorios" element={<RelatoriosPage />} />
                 <Route path="/perdas" element={<PerdasPage />} />
                 <Route path="/tarefas" element={<TarefasPage />} />
                 <Route path="/usuarios" element={<EquipePage />} />

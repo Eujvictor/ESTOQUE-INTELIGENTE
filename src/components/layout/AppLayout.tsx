@@ -30,15 +30,15 @@ export function AppLayout() {
   return (
     <div className="min-h-dvh">
       {/* Sidebar: só ícones em tablet (md), completa em computador (lg) */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[4.5rem] flex-col bg-sidebar pt-5 md:flex lg:w-64">
+      <aside className="print:hidden! fixed inset-y-0 left-0 z-30 hidden w-[4.5rem] flex-col bg-sidebar pt-5 md:flex lg:w-64">
         <div className="mb-3 px-5 lg:px-6">
           <Brand full={false} />
         </div>
         <Sidebar />
       </aside>
 
-      <div className="md:pl-[4.5rem] lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur md:px-8">
+      <div className="md:pl-[4.5rem] lg:pl-64 print:pl-0!">
+        <header className="print:hidden! sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur md:px-8">
           <div className="flex items-center gap-2.5 md:hidden">
             <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-on-primary">
               <Warehouse size={18} aria-hidden />
@@ -74,7 +74,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 py-6 pb-28 md:px-8 md:pb-10">
+        <main className="mx-auto max-w-6xl px-4 py-6 pb-28 md:px-8 md:pb-10 print:max-w-none print:p-0!">
           <Outlet />
         </main>
       </div>
@@ -82,7 +82,7 @@ export function AppLayout() {
       {/* Menu inferior (celular) */}
       <nav
         aria-label="Atalhos"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="print:hidden! fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {bottomItems.map(({ label, path, icon: Icon }) => (
           <NavLink
