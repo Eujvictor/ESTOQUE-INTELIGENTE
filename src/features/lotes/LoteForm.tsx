@@ -37,7 +37,7 @@ export function LoteForm({ empresaId, onSaved, onClose }: Props) {
     e.preventDefault()
     setErro(null)
     const qtd = Number(quantidade.replace(',', '.'))
-    if (!produto) return setErro('Escolha o produto.')
+    if (!produto) return setErro('Escolha o produto: digite o nome e TOQUE no produto que aparece na lista.')
     if (numero.trim() === '') return setErro('Informe o número do lote (está na embalagem).')
     if (!Number.isFinite(qtd) || qtd <= 0) return setErro('A quantidade deve ser maior que zero.')
     if (produto.controla_validade && validade === '') return setErro('Informe a data de validade: este produto controla validade.')

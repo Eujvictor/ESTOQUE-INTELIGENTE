@@ -135,7 +135,7 @@ export function ImportarProdutosModal({ empresaId, userId, onClose, onImported }
         <div className="flex flex-col gap-4">
           <p className="text-sm">Envie um arquivo <strong>.csv</strong> ou <strong>.xlsx</strong> com um produto por linha e os nomes das colunas na primeira linha. Apenas o <strong>nome</strong> é obrigatório.</p>
           <Button variant="secondary" onClick={baixarModelo} icon={<Download size={18} aria-hidden />} className="self-start">Baixar planilha-modelo</Button>
-          <input ref={input} type="file" accept=".csv,.txt,.xlsx" className="sr-only" id="arquivo-import" onChange={(e) => void escolherArquivo(e.target.files?.[0])} />
+          <input ref={input} type="file" accept=".csv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" id="arquivo-import" onChange={(e) => void escolherArquivo(e.target.files?.[0])} />
           <Button onClick={() => input.current?.click()} disabled={ocupado} icon={<FileSpreadsheet size={18} aria-hidden />} className="self-start">
             {ocupado ? 'Lendo arquivo...' : 'Escolher arquivo'}
           </Button>

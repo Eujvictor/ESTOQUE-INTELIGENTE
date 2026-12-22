@@ -90,7 +90,7 @@ export function PerdaForm({ empresaId, onDone, onClose }: Props) {
     setErro(null)
     const qtd = Number(quantidade.replace(',', '.'))
     const v = valor.trim() === '' ? null : Number(valor.replace(',', '.'))
-    if (!lote) return setErro('Escolha o produto e o lote.')
+    if (!lote) return setErro('Escolha o produto (toque nele na lista) e depois o lote.')
     if (!Number.isFinite(qtd) || qtd <= 0) return setErro('A quantidade deve ser maior que zero.')
     if (qtd > lote.quantidade_disponivel) return setErro(`Este lote tem apenas ${formatNumber(lote.quantidade_disponivel)}.`)
     if (v !== null && (!Number.isFinite(v) || v < 0)) return setErro('O valor estimado deve ser zero ou maior.')

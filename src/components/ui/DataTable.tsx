@@ -60,12 +60,12 @@ export function DataTable<T>({ columns, rows, rowKey, empty }: DataTableProps<T>
       <ul className="flex flex-col gap-3 md:hidden">
         {rows.map((row) => (
           <li key={rowKey(row)} className="rounded-card border border-border bg-surface p-4 shadow-card">
-            <div className="font-semibold">{primary.render(row)}</div>
-            <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+            <div className="min-w-0 break-words font-semibold">{primary.render(row)}</div>
+            <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
               {others.map((c) => (
                 <div key={c.key} className="contents">
                   <dt className="text-muted">{c.header}</dt>
-                  <dd className="text-right">{c.render(row)}</dd>
+                  <dd className="min-w-0 break-words text-right">{c.render(row)}</dd>
                 </div>
               ))}
             </dl>

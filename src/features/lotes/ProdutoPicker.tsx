@@ -1,4 +1,4 @@
-import { Camera, Search, X } from 'lucide-react'
+import { Camera, ChevronRight, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Field'
@@ -77,13 +77,19 @@ export function ProdutoPicker({ value, onChange, autoFocus }: Props) {
       {erro && <p role="alert" className="text-sm text-danger-text">{erro}</p>}
       {buscando && <p className="text-sm text-muted" role="status">Buscando...</p>}
       {lista.length > 0 && (
-        <ul className="divide-y divide-border rounded-lg border border-border" role="listbox" aria-label="Produtos encontrados">
+        <p className="text-sm font-medium text-petroleo" role="status">Toque no produto para escolher:</p>
+      )}
+      {lista.length > 0 && (
+        <ul className="divide-y divide-border rounded-lg border-2 border-primary/40 bg-white" role="listbox" aria-label="Produtos encontrados">
           {lista.map((p) => (
             <li key={p.id}>
               <button type="button" role="option" aria-selected={false} onClick={() => { onChange(p); setBusca('') }}
-                className="flex min-h-12 w-full flex-col px-3 py-2 text-left text-sm hover:bg-bg">
-                <span className="font-medium">{p.nome}</span>
-                <span className="text-xs text-muted">{[p.marca, p.codigo_barras].filter(Boolean).join(' · ') || 'Sem marca ou código'}</span>
+                className="flex min-h-12 w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-bg active:bg-bg">
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-medium">{p.nome}</span>
+                  <span className="text-xs text-muted">{[p.marca, p.codigo_barras].filter(Boolean).join(' · ') || 'Sem marca ou código'}</span>
+                </span>
+                <ChevronRight size={18} className="shrink-0 text-primary" aria-hidden />
               </button>
             </li>
           ))}

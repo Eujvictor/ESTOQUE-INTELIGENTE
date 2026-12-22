@@ -26,6 +26,7 @@ describe('diagnosticarConfiguracao', () => {
     expect(diagnosticarConfiguracao(undefined, undefined)).not.toBeNull()
     expect(diagnosticarConfiguracao('não é url', CHAVE_OK)).not.toBeNull()
     expect(diagnosticarConfiguracao('http://abc.supabase.co', CHAVE_OK)).not.toBeNull()
+    expect(diagnosticarConfiguracao('http://127.0.0.1:54321', CHAVE_OK)).toBeNull()
     expect(diagnosticarConfiguracao(URL_OK, undefined)).not.toBeNull()
   })
 })

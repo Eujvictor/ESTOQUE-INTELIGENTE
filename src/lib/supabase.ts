@@ -23,7 +23,9 @@ function papelDoJwt(chave: string): string | null {
 /** Explica, em português, o que está errado na configuração (ou null se estiver tudo certo). */
 export function diagnosticarConfiguracao(u: string | undefined, k: string | undefined): string | null {
   if (!u && !k) return 'Os valores VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY não foram informados.'
-  if (!u || !/^https:\/\/[^\s/]+\.[^\s/]+\/?$/.test(u)) return 'O valor de VITE_SUPABASE_URL não parece um endereço https válido.'
+  // http só é aceito no próprio computador (Supabase local); na internet exige https.
+  const urlOk = /^https:\/\/[^\s/]+\.[^\s/]+\/?$/.test(u ?? '') || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(u ?? '')
+  if (!u || !urlOk) return 'O valor de VITE_SUPABASE_URL não parece um endereço https válido.'
   if (!k) return 'O valor de VITE_SUPABASE_ANON_KEY não foi informado.'
   if (k.startsWith('sb_secret_') || (k.startsWith('eyJ') && papelDoJwt(k) === 'service_role')) {
     return 'ATENÇÃO: foi informada uma chave SECRETA. Use somente a chave pública (publishable/anon).'

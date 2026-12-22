@@ -59,7 +59,7 @@ export function SaidaForm({ empresaId, onDone, onClose }: Props) {
     e.preventDefault()
     setErro(null)
     const qtd = Number(quantidade.replace(',', '.'))
-    if (!produto) return setErro('Escolha o produto.')
+    if (!produto) return setErro('Escolha o produto: digite o nome e TOQUE no produto que aparece na lista.')
     if (!Number.isFinite(qtd) || qtd <= 0) return setErro('A quantidade deve ser maior que zero.')
     if (motivo === 'Outro' && detalhe.trim() === '') return setErro('Descreva o motivo da saída.')
     setSalvando(true)
