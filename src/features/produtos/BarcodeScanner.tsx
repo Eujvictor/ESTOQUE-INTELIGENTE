@@ -17,6 +17,10 @@ function explicarErro(e: unknown): string {
   return 'Não foi possível iniciar a câmera. Digite o código manualmente.'
 }
 
+interface NativeDetectorCtor {
+  new (opts: { formats: string[] }): { detect(v: HTMLVideoElement): Promise<Array<{ rawValue: string }>> }
+}
+
 /** Lê códigos de barras (EAN, UPC, Code 128/39, ITF) pela câmera. A biblioteca só é baixada ao abrir. */
 export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
   const video = useRef<HTMLVideoElement>(null)
@@ -27,9 +31,54 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
     let cancelado = false
     let parar: (() => void) | null = null
 
+    // Leitor nativo: imagem em HD, foco contínuo e leitura a cada ~150 ms.
+    async function usarNativo(Detector: NativeDetectorCtor): Promise<boolean> {
+      let stream: MediaStream | null = null
+      try {
+        const detector = new Detector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf'] })
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false,
+        })
+        const faixa = stream.getVideoTracks()[0]
+        try {
+          await faixa.applyConstraints({ advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet] })
+        } catch { /* nem todo aparelho aceita; segue sem */ }
+        const viva = stream
+        if (cancelado || !video.current) { viva.getTracks().forEach((t) => t.stop()); return true }
+        video.current.srcObject = viva
+        await video.current.play()
+        parar = () => viva.getTracks().forEach((t) => t.stop())
+        setIniciando(false)
+        const timer = window.setInterval(() => {
+          const v = video.current
+          if (cancelado || !v || v.readyState < 2) return
+          detector.detect(v).then((achados) => {
+            if (achados.length > 0 && !cancelado) {
+              cancelado = true
+              window.clearInterval(timer)
+              viva.getTracks().forEach((t) => t.stop())
+              onDetected(achados[0].rawValue)
+            }
+          }).catch(() => undefined)
+        }, 150)
+        const pararAntes = parar
+        parar = () => { window.clearInterval(timer); pararAntes?.() }
+        return true
+      } catch (e) {
+        stream?.getTracks().forEach((t) => t.stop())
+        // Permissão negada é problema real: mostra. Outro erro: tenta o leitor reserva.
+        if (e instanceof DOMException && e.name === 'NotAllowedError') throw e
+        return false
+      }
+    }
+
     async function iniciar() {
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('sem-camera')
+        // 1ª opção: leitor nativo do Chrome/Android (bem mais preciso que o leitor em JavaScript).
+        const Nativo = (window as unknown as { BarcodeDetector?: NativeDetectorCtor }).BarcodeDetector
+        if (Nativo && (await usarNativo(Nativo))) return
         const [{ BrowserMultiFormatReader }, { BarcodeFormat, DecodeHintType }] = await Promise.all([
           import('@zxing/browser'),
           import('@zxing/library'),
@@ -43,7 +92,7 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
         const leitor = new BrowserMultiFormatReader(dicas, { delayBetweenScanAttempts: 120 })
         if (cancelado || !video.current) return
         const controles = await leitor.decodeFromConstraints(
-          { video: { facingMode: { ideal: 'environment' } }, audio: false },
+          { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
           video.current,
           (resultado, _erro, ctl) => {
             if (resultado && !cancelado) {

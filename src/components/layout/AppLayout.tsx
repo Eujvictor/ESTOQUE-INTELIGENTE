@@ -39,13 +39,16 @@ export function AppLayout() {
 
       <div className="md:pl-[4.5rem] lg:pl-64 print:pl-0!">
         <header className="print:hidden! sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur md:px-8">
-          <div className="flex items-center gap-2.5 md:hidden">
+          <div className="flex min-w-0 items-center gap-2.5 md:hidden">
             <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-on-primary">
               <Warehouse size={18} aria-hidden />
             </span>
-            <p className="text-sm font-semibold">Estoque Inteligente</p>
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-base font-bold text-petroleo">{vinculo?.empresa.nome ?? 'Estoque Inteligente'}</p>
+              <p className="text-[11px] text-muted">Estoque Inteligente</p>
+            </div>
           </div>
-          <p className="hidden truncate text-sm font-semibold text-petroleo md:block">{vinculo?.empresa.nome}</p>
+          <p className="hidden truncate rounded-lg bg-primary-soft px-3 py-1 text-base font-bold text-petroleo md:block">{vinculo?.empresa.nome}</p>
           <div className="flex items-center gap-1">
             <span className="mr-2 hidden max-w-48 truncate text-sm text-muted sm:block">{nome}</span>
             <NavLink
