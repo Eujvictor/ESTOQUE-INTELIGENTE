@@ -1,0 +1,11 @@
+{
+  // Configuração de publicação na Cloudflare (Workers com arquivos estáticos).
+  // O "name" deve ser igual ao nome do projeto criado na Cloudflare.
+  "name": "estoque-inteligente",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Abrir direto um endereço como /produtos devolve o sistema (e não "página não encontrada").
+    "not_found_handling": "single-page-application"
+  }
+}

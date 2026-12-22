@@ -14,7 +14,7 @@ npm install
 npm run build
 ```
 Isso cria a pasta `dist/` — é ela que vai para a internet. Ela já inclui:
-- `_headers` (proteções de segurança e cache) e `_redirects` (para abrir qualquer endereço do sistema direto).
+- `_headers` (proteções de segurança e cache). O `wrangler.jsonc` (na raiz do projeto) faz qualquer endereço do sistema abrir direto na Cloudflare; em outras hospedagens, crie a regra equivalente (`/*  /index.html  200`).
 
 ## Variáveis de ambiente (na hospedagem, NUNCA no código)
 | Nome | Valor |
