@@ -14,6 +14,7 @@ import { SignupPage } from '../features/auth/SignupPage'
 import { NotificacoesProvider } from '../features/notificacoes/NotificacoesProvider'
 
 // Cada tela é baixada só quando aberta (o sistema inicia bem mais rápido).
+const AjudaPage = lazy(() => import('../features/ajuda/AjudaPage').then((m) => ({ default: m.AjudaPage })))
 const DashboardPage = lazy(() => import('../features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })))
 const CategoriasPage = lazy(() => import('../features/categorias/CategoriasPage').then((m) => ({ default: m.CategoriasPage })))
 const EntradaNovaPage = lazy(() => import('../features/entradas/EntradaNovaPage').then((m) => ({ default: m.EntradaNovaPage })))
@@ -35,7 +36,7 @@ const ComponentsPage = lazy(() => import('../features/modules/ComponentsPage').t
 const ModulePlaceholder = lazy(() => import('../features/modules/ModulePlaceholder').then((m) => ({ default: m.ModulePlaceholder })))
 
 // Módulos que já têm página real (os demais mostram o aviso "em desenvolvimento").
-const implemented = new Set(['/', '/configuracoes', '/produtos', '/categorias', '/lotes', '/validades', '/fornecedores', '/entradas', '/movimentacoes', '/localizacoes', '/reposicao', '/perdas', '/tarefas', '/usuarios', '/notificacoes', '/relatorios'])
+const implemented = new Set(['/', '/configuracoes', '/produtos', '/categorias', '/lotes', '/validades', '/fornecedores', '/entradas', '/movimentacoes', '/localizacoes', '/reposicao', '/perdas', '/tarefas', '/usuarios', '/notificacoes', '/relatorios', '/ajuda'])
 
 export default function App() {
   if (!isSupabaseConfigured) return <SetupNotice />
@@ -77,6 +78,7 @@ export default function App() {
                 <Route path="/movimentacoes" element={<MovimentacoesPage />} />
                 <Route path="/localizacoes" element={<LocalizacoesPage />} />
                 <Route path="/reposicao" element={<ReposicaoPage />} />
+                <Route path="/ajuda" element={<AjudaPage />} />
                 <Route path="/relatorios" element={<RelatoriosPage />} />
                 <Route path="/perdas" element={<PerdasPage />} />
                 <Route path="/tarefas" element={<TarefasPage />} />
