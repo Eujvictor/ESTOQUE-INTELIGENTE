@@ -4,6 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/copiar-ocr.mjs",
+    "prebuild": "node scripts/copiar-ocr.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
@@ -13,6 +15,7 @@
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
     "@supabase/supabase-js": "^2.120.1",
+    "@tesseract.js-data/eng": "^1.0.0",
     "@zxing/browser": "^0.2.1",
     "@zxing/library": "^0.23.0",
     "lucide-react": "^1.94.0",
@@ -20,7 +23,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
-    "read-excel-file": "^9.3.29"
+    "read-excel-file": "^9.3.29",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

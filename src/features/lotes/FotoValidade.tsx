@@ -1,0 +1,115 @@
+import { Camera } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Button } from '../../components/ui/Button'
+import { Input } from '../../components/ui/Field'
+import { Modal } from '../../components/ui/Modal'
+import { cn } from '../../lib/cn'
+import { extrairDatas } from '../../lib/dataValidade'
+import type { DataCandidata } from '../../lib/dataValidade'
+import { formatarData } from '../../lib/datas'
+import { lerTextoDaFoto } from '../../lib/ocrValidade'
+
+interface Props {
+  /** Chamada só depois que a pessoa CONFIRMA a data ("AAAA-MM-DD"). */
+  onData: (iso: string) => void
+}
+
+/** Botão "Foto da data": tira a foto, o sistema sugere a validade e a pessoa confirma ou corrige. */
+export function FotoValidade({ onData }: Props) {
+  const entrada = useRef<HTMLInputElement>(null)
+  const [foto, setFoto] = useState<Blob | null>(null)
+
+  return (
+    <>
+      <input
+        ref={entrada}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="Foto da data de validade"
+        onChange={(e) => {
+          const arquivo = e.target.files?.[0]
+          if (arquivo) setFoto(arquivo)
+          e.target.value = ''
+        }}
+      />
+      <Button variant="secondary" className="self-start" onClick={() => entrada.current?.click()} icon={<Camera size={18} aria-hidden />}>
+        Foto da data
+      </Button>
+      {foto && <LeituraModal foto={foto} onClose={() => setFoto(null)} onData={(iso) => { setFoto(null); onData(iso) }} />}
+    </>
+  )
+}
+
+function LeituraModal({ foto, onClose, onData }: { foto: Blob; onClose: () => void; onData: (iso: string) => void }) {
+  const [url, setUrl] = useState<string | null>(null)
+  const [lendo, setLendo] = useState(true)
+  const [progresso, setProgresso] = useState(0)
+  const [erro, setErro] = useState<string | null>(null)
+  const [candidatas, setCandidatas] = useState<DataCandidata[]>([])
+  const [data, setData] = useState('')
+
+  useEffect(() => {
+    const u = URL.createObjectURL(foto)
+    setUrl(u)
+    return () => URL.revokeObjectURL(u)
+  }, [foto])
+
+  useEffect(() => {
+    let atual = true
+    lerTextoDaFoto(foto, (p) => { if (atual) setProgresso(p) })
+      .then((texto) => {
+        if (!atual) return
+        const achadas = extrairDatas(texto)
+        setCandidatas(achadas)
+        if (achadas[0]) setData(achadas[0].iso)
+      })
+      .catch(() => { if (atual) setErro('Não foi possível ler a foto. Digite a data abaixo.') })
+      .finally(() => { if (atual) setLendo(false) })
+    return () => { atual = false }
+  }, [foto])
+
+  return (
+    <Modal
+      title="Validade pela foto"
+      onClose={onClose}
+      footer={<>
+        <Button variant="secondary" onClick={onClose}>Cancelar</Button>
+        <Button onClick={() => onData(data)} disabled={lendo || !data}>Usar esta data</Button>
+      </>}
+    >
+      <div className="flex flex-col gap-4">
+        {url && <img src={url} alt="Foto da embalagem" className="max-h-56 w-full rounded-lg bg-black object-contain" />}
+        {lendo && <p role="status" className="text-sm text-muted">Lendo a data... {progresso > 0 ? `${progresso}%` : 'preparando'} (a primeira vez demora um pouco mais)</p>}
+        {erro && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-text">{erro}</p>}
+        {!lendo && !erro && candidatas.length === 0 && (
+          <p role="status" className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-text">
+            Não encontrei uma data na foto. Tente de novo mais de perto e com boa luz, ou digite abaixo.
+          </p>
+        )}
+        {candidatas.length > 0 && (
+          <div>
+            <p className="mb-2 text-sm font-medium">Datas encontradas — toque na correta:</p>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Datas encontradas">
+              {candidatas.map((c) => (
+                <button
+                  key={c.iso}
+                  type="button"
+                  aria-pressed={data === c.iso}
+                  onClick={() => setData(c.iso)}
+                  className={cn('min-h-11 rounded-lg border px-3 text-left text-sm', data === c.iso ? 'border-petroleo bg-petroleo text-white' : 'border-border bg-surface')}
+                >
+                  <span className="block font-semibold">{formatarData(c.iso)}</span>
+                  <span className="block text-xs opacity-80">lido: “{c.texto}”{c.soMesAno ? ' · último dia do mês' : ''}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <Input label="Data de validade (confira antes de usar)" type="date" value={data} onChange={(e) => setData(e.target.value)} />
+      </div>
+    </Modal>
+  )
+}

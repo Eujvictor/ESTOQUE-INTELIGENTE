@@ -13,6 +13,7 @@ import { FormError } from '../auth/AuthShell'
 import { useAuth } from '../auth/authContext'
 import { listarFornecedores } from '../fornecedores/api'
 import type { Fornecedor } from '../fornecedores/api'
+import { FotoValidade } from '../lotes/FotoValidade'
 import { ProdutoPicker } from '../lotes/ProdutoPicker'
 import type { Produto } from '../produtos/api'
 import { registrarEntrada } from './api'
@@ -139,6 +140,7 @@ export function EntradaNovaPage() {
                 <Input label="Quantidade *" type="number" min={0} step="any" inputMode="decimal" value={i.quantidade} onChange={(e) => atualizar(i.key, { quantidade: e.target.value })} />
                 <Input label="Preço de compra (unid.)" type="number" min={0} step="0.01" inputMode="decimal" value={i.preco} onChange={(e) => atualizar(i.key, { preco: e.target.value })} />
                 <Input label={`Validade${i.produto && !i.produto.controla_validade ? '' : ' *'}`} type="date" value={i.validade} onChange={(e) => atualizar(i.key, { validade: e.target.value })} />
+                <div className="sm:col-span-3"><FotoValidade onData={(iso) => atualizar(i.key, { validade: iso })} /></div>
                 <Input label="Fabricação" type="date" max={hoje} value={i.fabricacao} onChange={(e) => atualizar(i.key, { fabricacao: e.target.value })} />
               </div>
             </div>

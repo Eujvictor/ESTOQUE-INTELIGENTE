@@ -9,6 +9,7 @@ import { hojeISO } from '../../lib/datas'
 import { FormError } from '../auth/AuthShell'
 import type { Produto } from '../produtos/api'
 import { registrarLote } from './api'
+import { FotoValidade } from './FotoValidade'
 import { ProdutoPicker } from './ProdutoPicker'
 
 interface Props {
@@ -79,6 +80,7 @@ export function LoteForm({ empresaId, onSaved, onClose }: Props) {
             type="date" value={validade} onChange={(e) => setValidade(e.target.value)}
             hint={produto && !produto.controla_validade ? 'Este produto não controla validade.' : undefined}
           />
+          <div className="sm:col-span-2"><FotoValidade onData={setValidade} /></div>
           <Input label="Data de fabricação" type="date" max={hoje} value={fabricacao} onChange={(e) => setFabricacao(e.target.value)} />
           <Input label="Data de recebimento" type="date" max={hoje} value={recebimento} onChange={(e) => setRecebimento(e.target.value)} />
         </div>

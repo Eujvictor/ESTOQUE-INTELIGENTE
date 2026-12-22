@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Gerado por scripts/copiar-ocr.mjs
+public/ocr

@@ -45,3 +45,8 @@ primeiro o lote que **vence antes** (regra FEFO), para estragar menos.
 - **Um produto não aparece na Reposição:** ele precisa ter estoque mínimo maior que zero, ou ter tido saídas registradas.
 - **Esqueci a senha:** na tela de entrada, *Esqueci minha senha*.
 - **Aviso apareceu só uma vez:** é de propósito, para não encher o sino. Ele continua visível em *Notificações*.
+
+## Visor e foto da validade
+
+- **Visor** (menu Estoque → Visor): lista dos produtos por seção (as categorias), com a validade mais próxima de cada um, saldo e cores de aviso. Atualiza sozinho a cada minuto e tem modo **Tela cheia** para TV. Não mostra preços.
+- **Foto da data**: nos formulários de **Novo lote** e **Nova entrada**, toque em **Foto da data**, fotografe a validade da embalagem (de perto, com boa luz) e o sistema sugere a data. **Você sempre confirma ou corrige** antes de usar. Quando a embalagem traz só mês e ano (ex.: "VAL 12/26"), vale o último dia do mês. A foto é lida no próprio celular e não é enviada nem guardada.

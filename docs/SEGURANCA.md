@@ -49,3 +49,8 @@ Este documento resume como o sistema se protege e o que **você** precisa confer
 - **Armazenamento:** Supabase (região escolhida na criação do projeto; recomendado São Paulo).
 - **Direitos do titular (acesso, correção, exclusão):** hoje atendidos manualmente pelo dono do sistema no painel do Supabase. Um fluxo de "excluir minha conta" e exportação de dados pessoais está previsto para a Fase 12.
 - **Antes de vender:** publicar Termos de Uso e Política de Privacidade (modelos não foram criados aqui porque exigem revisão jurídica).
+
+## Leitura da data por foto (OCR)
+
+- A leitura roda no aparelho; a foto não sai dele. Os arquivos do leitor ficam no próprio site (pasta `/ocr`, copiada na hora do build por `scripts/copiar-ocr.mjs`), sem baixar nada de terceiros.
+- Para o leitor funcionar foi preciso acrescentar `'wasm-unsafe-eval'` ao `script-src` do CSP (`public/_headers`). Isso só permite executar WebAssembly empacotado pelo próprio site; scripts de fora e código inline continuam bloqueados.
