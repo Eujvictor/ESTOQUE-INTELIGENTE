@@ -11,7 +11,7 @@ declare
   problemas text := '';
   so_servidor text[] := array[
     'lotes','entradas','itens_entrada','movimentacoes','perdas','tarefas','tarefas_historico',
-    'membros_empresa','historico_auditoria','convites','empresas','perfis','configuracoes','notificacoes'];
+    'membros_empresa','historico_auditoria','convites','empresas','perfis','configuracoes','notificacoes','push_assinaturas'];
 begin
   -- 1) Toda tabela do schema public tem RLS ligado.
   for r in select c.relname from pg_class c join pg_namespace s on s.oid = c.relnamespace

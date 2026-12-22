@@ -9,6 +9,7 @@ import { Checkbox } from '../../components/ui/Field'
 import { useToast } from '../../components/ui/Toast'
 import { cn } from '../../lib/cn'
 import { formatDateTime } from '../../lib/format'
+import { AvisosNoCelular } from './AvisosNoCelular'
 import { listarNotificacoes, marcarLida, marcarTodasLidas } from './api'
 import type { Notificacao } from './api'
 import { useNotificacoes } from './notificacoesContext'
@@ -64,6 +65,7 @@ export function NotificacoesPage() {
         description="Avisos de validade, estoque baixo e tarefas. Cada aviso aparece uma vez."
         actions={<Button variant="secondary" icon={<CheckCheck size={18} aria-hidden />} disabled={naoLidas === 0} onClick={() => void lerTodas()}>Marcar todas como lidas</Button>}
       />
+      <AvisosNoCelular />
       <div className="mb-4">
         <Checkbox label="Mostrar só as não lidas" checked={soNaoLidas} onChange={(e) => setSoNaoLidas(e.target.checked)} />
       </div>
