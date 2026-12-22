@@ -17,6 +17,7 @@ import {
   ArrowLeftRight,
   Warehouse,
   Bell,
+  MonitorPlay,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -65,6 +66,7 @@ export const navSections: NavSection[] = [
           link('Categorias', '/categorias', Tags, 5, 'Organização dos produtos em categorias.'),
           link('Lotes', '/lotes', Layers, 6, 'Controle de lotes, quantidades e datas de cada produto.'),
           link('Validades', '/validades', CalendarClock, 6, 'Alertas de vencimento e prioridade de saída (FEFO).'),
+          link('Visor', '/visor', MonitorPlay, 12, 'Lista dos produtos por seção com a validade mais próxima, para exibir em tela.'),
           link('Localizações', '/localizacoes', MapPin, 8, 'Depósitos, prateleiras, câmaras frias e transferências.'),
         ],
       },

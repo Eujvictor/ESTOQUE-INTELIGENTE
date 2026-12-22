@@ -30,13 +30,14 @@ const TarefasPage = lazy(() => import('../features/tarefas/TarefasPage').then((m
 const RelatoriosPage = lazy(() => import('../features/relatorios/RelatoriosPage').then((m) => ({ default: m.RelatoriosPage })))
 const LotesPage = lazy(() => import('../features/lotes/LotesPage').then((m) => ({ default: m.LotesPage })))
 const ValidadesPage = lazy(() => import('../features/lotes/ValidadesPage').then((m) => ({ default: m.ValidadesPage })))
+const VisorPage = lazy(() => import('../features/visor/VisorPage').then((m) => ({ default: m.VisorPage })))
 const ProdutosPage = lazy(() => import('../features/produtos/ProdutosPage').then((m) => ({ default: m.ProdutosPage })))
 const SettingsPage = lazy(() => import('../features/configuracoes/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const ComponentsPage = lazy(() => import('../features/modules/ComponentsPage').then((m) => ({ default: m.ComponentsPage })))
 const ModulePlaceholder = lazy(() => import('../features/modules/ModulePlaceholder').then((m) => ({ default: m.ModulePlaceholder })))
 
 // Módulos que já têm página real (os demais mostram o aviso "em desenvolvimento").
-const implemented = new Set(['/', '/configuracoes', '/produtos', '/categorias', '/lotes', '/validades', '/fornecedores', '/entradas', '/movimentacoes', '/localizacoes', '/reposicao', '/perdas', '/tarefas', '/usuarios', '/notificacoes', '/relatorios', '/ajuda'])
+const implemented = new Set(['/', '/configuracoes', '/produtos', '/categorias', '/lotes', '/validades', '/visor', '/fornecedores', '/entradas', '/movimentacoes', '/localizacoes', '/reposicao', '/perdas', '/tarefas', '/usuarios', '/notificacoes', '/relatorios', '/ajuda'])
 
 export default function App() {
   if (!isSupabaseConfigured) return <SetupNotice />
@@ -72,6 +73,7 @@ export default function App() {
                 <Route path="/categorias" element={<CategoriasPage />} />
                 <Route path="/lotes" element={<LotesPage />} />
                 <Route path="/validades" element={<ValidadesPage />} />
+                <Route path="/visor" element={<VisorPage />} />
                 <Route path="/fornecedores" element={<FornecedoresPage />} />
                 <Route path="/entradas" element={<EntradasPage />} />
                 <Route path="/entradas/nova" element={<EntradaNovaPage />} />
