@@ -7,6 +7,23 @@ interface BarcodeScannerProps {
   onClose: () => void
 }
 
+/** Bipe curto de leitor de supermercado (gerado pelo navegador, sem arquivo de áudio) + vibração. */
+function bipar(ctx: AudioContext | null) {
+  try { navigator.vibrate?.(80) } catch { /* sem vibração */ }
+  if (!ctx) return
+  void ctx.resume().then(() => {
+    const osc = ctx.createOscillator()
+    const ganho = ctx.createGain()
+    osc.type = 'square'
+    osc.frequency.value = 2400
+    ganho.gain.setValueAtTime(0.25, ctx.currentTime)
+    ganho.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18)
+    osc.connect(ganho).connect(ctx.destination)
+    osc.start()
+    osc.stop(ctx.currentTime + 0.18)
+  }).catch(() => undefined)
+}
+
 function explicarErro(e: unknown): string {
   const nome = e instanceof DOMException ? e.name : ''
   if (!navigator.mediaDevices?.getUserMedia)
@@ -30,6 +47,9 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
   useEffect(() => {
     let cancelado = false
     let parar: (() => void) | null = null
+    // Criado agora (logo após o toque do usuário) para o navegador permitir o som na hora da leitura.
+    let audio: AudioContext | null = null
+    try { audio = new AudioContext(); void audio.resume() } catch { audio = null }
 
     // Leitor nativo: imagem em HD, foco contínuo e leitura a cada ~150 ms.
     async function usarNativo(Detector: NativeDetectorCtor): Promise<boolean> {
@@ -58,6 +78,7 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
               cancelado = true
               window.clearInterval(timer)
               viva.getTracks().forEach((t) => t.stop())
+              bipar(audio)
               onDetected(achados[0].rawValue)
             }
           }).catch(() => undefined)
@@ -98,6 +119,7 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
             if (resultado && !cancelado) {
               cancelado = true
               ctl.stop()
+              bipar(audio)
               onDetected(resultado.getText())
             }
           },
@@ -116,6 +138,8 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
     return () => {
       cancelado = true
       parar?.()
+      // Fecha depois que o bipe terminou de tocar.
+      window.setTimeout(() => void audio?.close().catch(() => undefined), 600)
     }
     // onDetected é estável o bastante para este uso: só queremos iniciar a câmera uma vez.
     // eslint-disable-next-line react-hooks/exhaustive-deps
