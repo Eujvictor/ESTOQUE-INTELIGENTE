@@ -5,6 +5,12 @@ const hoje = new Date(2026, 11, 22)
 const isos = (t: string) => extrairDatas(t, hoje).map((d) => d.iso)
 
 describe('extrairDatas', () => {
+  it('lê a data gravada em relevo na garrafa (VAL 230227, sem barras), mesmo com o V falhando', () => {
+    expect(isos('GOS VAL 230227')).toEqual(['2027-02-23'])
+    expect(isos('/ 1  AL 230227 1 I 831228 0 IETS')).toEqual(['2027-02-23'])
+    expect(isos('YAL 230227')).toEqual(['2027-02-23'])
+    expect(isos('TOTAL 230227')).toEqual([])
+  })
   it('lê "VAL 24/12/2026" mesmo com erros comuns da leitura de garrafa transparente', () => {
     expect(isos('VAL 24/12/2026')).toEqual(['2026-12-24'])
     expect(isos('VAL24/12/2026')).toEqual(['2026-12-24'])

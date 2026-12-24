@@ -32,7 +32,7 @@ function corrigirLeitura(t: string): string {
   return t
     .toUpperCase()
     // Logo depois de "VAL" (ou "VAI", "VA1", "VENC"...) só pode vir data: aí letras viram números (Z4/l2/2O26 → 24/12/2026).
-    .replace(/(?<![A-Z])(V[A4][LI1|]|VENC|VTO)[A-Z]{0,6}[.:\s]*([0-9OQDILZSB|\/.\-:\s]{6,16})/g, (_m, _k, resto: string) =>
+    .replace(/(?<![A-Z])([VYMNW][A4][LI1|]|[A4]L|VENC|VTO)[A-Z]{0,6}[.:\s]*([0-9OQDILZSB|\/.\-:\s]{6,16})/g, (_m, _k, resto: string) =>
       'VAL ' + resto.replace(/[OQDILZSB|:]/g, (c) => LETRA_PARA_DIGITO[c]).trim() + ' ')
     .replace(/[|]/g, '1')
     .replace(/(?<=\d[\/.\-\s]?)O(?=[\/.\-\s]?\d)/g, '0')

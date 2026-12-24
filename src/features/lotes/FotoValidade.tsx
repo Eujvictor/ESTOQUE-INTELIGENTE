@@ -86,7 +86,7 @@ function LeituraModal({ foto, onClose, onData }: { foto: Blob; onClose: () => vo
         {erro && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-text">{erro}</p>}
         {!lendo && !erro && candidatas.length === 0 && (
           <p role="status" className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-text">
-            Não encontrei uma data na foto. Tente de novo mais de perto e com boa luz, ou digite abaixo.
+            Não encontrei uma data na foto. Em garrafa transparente: chegue bem perto da data, deixe algo escuro atrás da garrafa e incline até o relevo aparecer, sem reflexo de luz em cima. Ou digite abaixo.
           </p>
         )}
         {candidatas.length > 0 && (
