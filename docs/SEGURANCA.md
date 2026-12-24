@@ -52,5 +52,6 @@ Este documento resume como o sistema se protege e o que **você** precisa confer
 
 ## Leitura da data por foto (OCR)
 
-- A leitura roda no aparelho; a foto não sai dele. Os arquivos do leitor ficam no próprio site (pasta `/ocr`, copiada na hora do build por `scripts/copiar-ocr.mjs`), sem baixar nada de terceiros.
+- A leitura por IA (Edge Function `ler-validade-ia`, modelo Claude Haiku 5.5) envia a foto recortada ao servidor, que a repassa à Anthropic só para ler a data; o sistema não guarda a foto. A chave da IA (`ANTHROPIC_API_KEY`) fica só nos Secrets do Supabase, nunca no site. Só quem está logado chama a função; limite de 100 leituras por empresa por dia (tabela `uso_ia`, migração 0020); a pessoa sempre confirma a data. Como a foto sai do aparelho, citar isso na Política de Privacidade. Se a IA falhar, a leitura volta a rodar no aparelho (OCR), sem enviar a foto.
+- A leitura no aparelho (OCR) não envia a foto. Os arquivos do leitor ficam no próprio site (pasta `/ocr`, copiada na hora do build por `scripts/copiar-ocr.mjs`), sem baixar nada de terceiros.
 - Para o leitor funcionar foi preciso acrescentar `'wasm-unsafe-eval'` ao `script-src` do CSP (`public/_headers`). Isso só permite executar WebAssembly empacotado pelo próprio site; scripts de fora e código inline continuam bloqueados.

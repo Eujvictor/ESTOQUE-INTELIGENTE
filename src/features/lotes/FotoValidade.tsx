@@ -7,6 +7,7 @@ import { cn } from '../../lib/cn'
 import { extrairDatas } from '../../lib/dataValidade'
 import type { DataCandidata } from '../../lib/dataValidade'
 import { formatarData } from '../../lib/datas'
+import { lerValidadeComIA } from '../../lib/iaValidade'
 import { lerTextoDaFoto } from '../../lib/ocrValidade'
 import { CameraMoldura } from './CameraMoldura'
 
@@ -68,6 +69,9 @@ function LeituraModal({ foto, recortada, onClose, onRefazer, onData }: { foto: B
   const [candidatas, setCandidatas] = useState<DataCandidata[]>([])
   const [data, setData] = useState('')
   const [previa, setPrevia] = useState<string | null>(null)
+  const [usouIA, setUsouIA] = useState(false)
+  const [avisoIA, setAvisoIA] = useState<string | null>(null)
+  const [fase, setFase] = useState<'ia' | 'aparelho'>('ia')
 
   useEffect(() => {
     const u = URL.createObjectURL(foto)
@@ -77,15 +81,32 @@ function LeituraModal({ foto, recortada, onClose, onRefazer, onData }: { foto: B
 
   useEffect(() => {
     let atual = true
-    lerTextoDaFoto(foto, (p) => { if (atual) setProgresso(p) }, { recortada })
-      .then(({ texto, previa: img }) => {
+    const mostrar = (texto: string, imagemRealcada: string | null) => {
+      const achadas = extrairDatas(texto)
+      setCandidatas(achadas)
+      if (achadas[0]) setData(achadas[0].iso)
+      setPrevia(imagemRealcada)
+      return achadas.length > 0
+    }
+    const noAparelho = () =>
+      lerTextoDaFoto(foto, (p) => { if (atual) setProgresso(p) }, { recortada })
+        .then(({ texto, previa: img }) => { if (atual) mostrar(texto, img) })
+        .catch(() => { if (atual) setErro('Não foi possível ler a foto. Digite a data abaixo.') })
+    // 1º a IA (rápida e mais precisa); se não responder ou não achar, a leitura no próprio aparelho.
+    lerValidadeComIA(foto)
+      .then(async (r) => {
         if (!atual) return
-        setPrevia(img)
-        const achadas = extrairDatas(texto)
-        setCandidatas(achadas)
-        if (achadas[0]) setData(achadas[0].iso)
+        if (r.texto && mostrar(r.texto, null)) { setUsouIA(true); return }
+        setAvisoIA('A IA não encontrou a data. Tentando também a leitura no aparelho...')
+        setFase('aparelho')
+        await noAparelho()
       })
-      .catch(() => { if (atual) setErro('Não foi possível ler a foto. Digite a data abaixo.') })
+      .catch(async (e: Error) => {
+        if (!atual) return
+        setAvisoIA(`${e.message} Tentando a leitura no aparelho...`)
+        setFase('aparelho')
+        await noAparelho()
+      })
       .finally(() => { if (atual) setLendo(false) })
     return () => { atual = false }
   }, [foto, recortada])
@@ -102,7 +123,11 @@ function LeituraModal({ foto, recortada, onClose, onRefazer, onData }: { foto: B
     >
       <div className="flex flex-col gap-4">
         {url && <img src={url} alt="Foto da embalagem" className="max-h-56 w-full rounded-lg bg-black object-contain" />}
-        {lendo && <p role="status" className="text-sm text-muted">Lendo a data... {progresso > 0 ? `${progresso}%` : 'preparando'} (a primeira vez demora um pouco mais)</p>}
+        {lendo && (fase === 'ia'
+          ? <p role="status" className="text-sm text-muted">Lendo a data com IA...</p>
+          : <p role="status" className="text-sm text-muted">Lendo a data no aparelho... {progresso > 0 ? `${progresso}%` : 'preparando'} (a primeira vez demora um pouco mais)</p>)}
+        {avisoIA && <p className="text-xs text-muted">{avisoIA}</p>}
+        {!lendo && usouIA && <p className="text-xs text-muted">Data lida por IA: a foto foi enviada ao servidor só para esta leitura; o sistema não a guarda. Confira antes de usar.</p>}
         {erro && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-text">{erro}</p>}
         {!lendo && !erro && candidatas.length === 0 && (
           <p role="status" className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-text">
@@ -122,7 +147,7 @@ function LeituraModal({ foto, recortada, onClose, onRefazer, onData }: { foto: B
                   className={cn('min-h-11 rounded-lg border px-3 text-left text-sm', data === c.iso ? 'border-petroleo bg-petroleo text-white' : 'border-border bg-surface')}
                 >
                   <span className="block font-semibold">{formatarData(c.iso)}</span>
-                  <span className="block text-xs opacity-80">lido: “{c.texto}”{c.soMesAno ? ' · último dia do mês' : ''}</span>
+                  <span className="block text-xs opacity-80">lido: “{c.texto}”{c.soMesAno ? ' · só mês e ano: confira o dia' : ''}</span>
                 </button>
               ))}
             </div>

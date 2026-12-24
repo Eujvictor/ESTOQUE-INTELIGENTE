@@ -123,7 +123,7 @@ export interface LeituraFoto {
 
 export async function lerTextoDaFoto(arquivo: Blob, aoProgredir?: (percentual: number) => void, opcoes: { recortada?: boolean } = {}): Promise<LeituraFoto> {
   const { createWorker } = await import('tesseract.js')
-  const total = opcoes.recortada ? 10 : 15
+  const total = opcoes.recortada ? 11 : 15
   let feitas = 0
   const worker = await createWorker('eng', 1, {
     workerPath: '/ocr/worker.min.js',
@@ -153,13 +153,13 @@ export async function lerTextoDaFoto(arquivo: Blob, aoProgredir?: (percentual: n
     let previa: string | null = null
     if (opcoes.recortada) {
       // Foto já enquadrada na moldura da câmera: só tem a data. Lê em tamanhos diferentes e junta as leituras.
-      for (const lado of [520, 720, 1000]) {
+      for (const lado of [720, 960]) {
         const p = await prepararParaLeitura(arquivo, { lado })
-        for (const variante of ['realce', 'realce-invertido'] as const) {
+        for (const variante of ['realce', 'realce-invertido', 'tinta-escura'] as const) {
           const im = desenhar(p.canvas, p.local, p.sigma, variante)
           if (!previa && lado === 720 && variante === 'realce') previa = im.toDataURL('image/jpeg', 0.85)
           textos.push((await ler(im, '7', true)).text)
-          if (variante === 'realce') textos.push((await ler(im, '6', true)).text)
+          if (variante !== 'realce-invertido') textos.push((await ler(im, '6', true)).text)
         }
         if (lado === 720) textos.push((await ler(desenhar(p.canvas, p.local, p.sigma, 'realce'), '6', false)).text)
       }
