@@ -9,6 +9,8 @@ export interface DataCandidata {
   soMesAno: boolean
   /** Veio logo depois de "VAL", "VENC"... (mais provável de ser a validade). */
   comPalavraChave: boolean
+  /** Quantas leituras diferentes da foto chegaram a esta mesma data (mais vezes = mais confiável). */
+  votos: number
 }
 
 const MESES: Record<string, number> = {
@@ -61,6 +63,7 @@ export function extrairDatas(textoBruto: string, hoje: Date = new Date()): DataC
       iso: `${ano}-${pad(mes)}-${pad(dia ?? ultimo)}`,
       texto: m[0].trim(),
       soMesAno: dia === null,
+      votos: 1,
       comPalavraChave: /(VAL|VALID|VENC|VTO|CONSUM|BEST|EXP|USE BY)[A-Z.:\s]*$/.test(antes),
       pos: inicio,
     })
@@ -97,10 +100,11 @@ export function extrairDatas(textoBruto: string, hoje: Date = new Date()): DataC
   const unicas = new Map<string, DataCandidata & { pos: number }>()
   for (const a of achadas) {
     const ja = unicas.get(a.iso)
-    if (!ja || (a.comPalavraChave && !ja.comPalavraChave)) unicas.set(a.iso, a)
+    if (!ja) unicas.set(a.iso, a)
+    else unicas.set(a.iso, { ...(a.comPalavraChave && !ja.comPalavraChave ? a : ja), votos: ja.votos + 1 })
   }
   // Palavra-chave primeiro; depois a mais tardia (fabricação costuma vir antes da validade).
   return [...unicas.values()]
-    .sort((a, b) => Number(b.comPalavraChave) - Number(a.comPalavraChave) || b.iso.localeCompare(a.iso))
+    .sort((a, b) => Number(b.comPalavraChave) - Number(a.comPalavraChave) || b.votos - a.votos || b.iso.localeCompare(a.iso))
     .map(({ pos: _pos, ...resto }) => resto)
 }

@@ -50,6 +50,7 @@ function LeituraModal({ foto, onClose, onData }: { foto: Blob; onClose: () => vo
   const [erro, setErro] = useState<string | null>(null)
   const [candidatas, setCandidatas] = useState<DataCandidata[]>([])
   const [data, setData] = useState('')
+  const [previa, setPrevia] = useState<string | null>(null)
 
   useEffect(() => {
     const u = URL.createObjectURL(foto)
@@ -60,8 +61,9 @@ function LeituraModal({ foto, onClose, onData }: { foto: Blob; onClose: () => vo
   useEffect(() => {
     let atual = true
     lerTextoDaFoto(foto, (p) => { if (atual) setProgresso(p) })
-      .then((texto) => {
+      .then(({ texto, previa: img }) => {
         if (!atual) return
+        setPrevia(img)
         const achadas = extrairDatas(texto)
         setCandidatas(achadas)
         if (achadas[0]) setData(achadas[0].iso)
@@ -106,6 +108,13 @@ function LeituraModal({ foto, onClose, onData }: { foto: Blob; onClose: () => vo
                 </button>
               ))}
             </div>
+          </div>
+        )}
+        {!lendo && previa && (
+          <div>
+            <p className="mb-2 text-sm font-medium">Imagem realçada da região lida — confira a data aqui:</p>
+            <img src={previa} alt="Região da data, com o relevo realçado" className="w-full rounded-lg bg-black object-contain" />
+            <p className="mt-1 text-xs text-muted">Se a leitura automática errar, olhe a data nesta imagem e digite abaixo.</p>
           </div>
         )}
         <Input label="Data de validade (confira antes de usar)" type="date" value={data} onChange={(e) => setData(e.target.value)} />

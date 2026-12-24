@@ -36,9 +36,11 @@ function suavizar(g: Float32Array, w: number, h: number, r: number): Float32Arra
  * então em vez de esticar o contraste da foto toda, olhamos cada ponto contra a vizinhança dele
  * (isso apaga o brilho/reflexo suave e deixa só o que é "traço": a tinta ou o relevo).
  */
-async function prepararParaLeitura(arquivo: Blob, escalaMax: number): Promise<{ canvas: HTMLCanvasElement; local: Float32Array; sigma: number; escala: number }> {
+/** `lado`: tamanho do maior lado da imagem preparada; `escala`: fator exato sobre a foto original. */
+async function prepararParaLeitura(arquivo: Blob, alvo: { lado?: number; escala?: number }): Promise<{ canvas: HTMLCanvasElement; local: Float32Array; sigma: number; escala: number }> {
   const bmp = await createImageBitmap(arquivo)
-  const escala = Math.min(escalaMax, 2000 / Math.max(bmp.width, bmp.height))
+  const maior = Math.max(bmp.width, bmp.height)
+  const escala = Math.min(alvo.escala ?? (alvo.lado ?? 1600) / maior, 2600 / maior)
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(bmp.width * escala)
   canvas.height = Math.round(bmp.height * escala)
@@ -113,9 +115,15 @@ async function recortar(arquivo: Blob, x0: number, y0: number, x1: number, y1: n
  *     (só com os caracteres de uma data: letras de VAL, números e / . - :).
  * A foto NÃO sai do celular.
  */
-export async function lerTextoDaFoto(arquivo: Blob, aoProgredir?: (percentual: number) => void): Promise<string> {
+export interface LeituraFoto {
+  texto: string
+  /** Imagem realçada da região onde parece estar a data (para a pessoa conferir a olho). */
+  previa: string | null
+}
+
+export async function lerTextoDaFoto(arquivo: Blob, aoProgredir?: (percentual: number) => void): Promise<LeituraFoto> {
   const { createWorker } = await import('tesseract.js')
-  const total = 8
+  const total = 15
   let feitas = 0
   const worker = await createWorker('eng', 1, {
     workerPath: '/ocr/worker.min.js',
@@ -142,41 +150,52 @@ export async function lerTextoDaFoto(arquivo: Blob, aoProgredir?: (percentual: n
   }
   try {
     const textos: string[] = []
-    // Etapa 1: foto toda, procurando onde está a data.
-    const geral = await prepararParaLeitura(arquivo, 2)
-    const ancoras: Array<{ nota: number; b: Palavra['bbox'] }> = []
-    for (const variante of ['realce', 'realce-invertido'] as const) {
-      const d = await ler(desenhar(geral.canvas, geral.local, geral.sigma, variante), '11', true)
-      textos.push(d.text)
-      for (const p of d.words ?? []) {
-        const digitos = (p.text.match(/\d/g) ?? []).length
-        const nota = digitos >= 4 ? digitos : /^[VYMNW]?[A4]L$/i.test(p.text) ? 3 : 0
-        if (nota > 0) ancoras.push({ nota, b: p.bbox })
+    let previa: string | null = null
+    // Etapa 1: foto toda, em três tamanhos (a letra gravada só é lida bem num tamanho certo,
+    // que muda conforme a distância da foto), procurando onde está a data.
+    const ancoras: Array<{ nota: number; alt: number; x0: number; y0: number; x1: number; y1: number }> = []
+    for (const lado of [1100, 1700, 2400]) {
+      const geral = await prepararParaLeitura(arquivo, { lado })
+      for (const variante of ['realce', 'realce-invertido'] as const) {
+        const d = await ler(desenhar(geral.canvas, geral.local, geral.sigma, variante), '11', true)
+        textos.push(d.text)
+        for (const p of d.words ?? []) {
+          const digitos = (p.text.match(/\d/g) ?? []).length
+          const nota = digitos >= 4 ? digitos : /^[VYMNW]?[A4]L$/i.test(p.text) ? 3 : 0
+          if (nota <= 0) continue
+          const k = 1 / geral.escala
+          ancoras.push({ nota, alt: Math.max((p.bbox.y1 - p.bbox.y0) * k, 8), x0: p.bbox.x0 * k, y0: p.bbox.y0 * k, x1: p.bbox.x1 * k, y1: p.bbox.y1 * k })
+        }
       }
+      if (ancoras.some((a) => a.nota >= 6)) break // já achou uma data completa: não precisa testar outros tamanhos
     }
-    // Etapa 2: de perto, em volta dos melhores pontos achados.
+    // Etapa 2: de perto, em volta dos melhores pontos achados, com zoom que deixa a letra do tamanho ideal.
     ancoras.sort((a, b) => b.nota - a.nota)
     const escolhidas: typeof ancoras = []
     for (const a of ancoras) {
-      const cy = (a.b.y0 + a.b.y1) / 2
-      if (escolhidas.every((e) => Math.abs((e.b.y0 + e.b.y1) / 2 - cy) > 4 * (a.b.y1 - a.b.y0))) escolhidas.push(a)
+      const cy = (a.y0 + a.y1) / 2
+      if (escolhidas.every((e) => Math.abs((e.y0 + e.y1) / 2 - cy) > 4 * a.alt)) escolhidas.push(a)
       if (escolhidas.length === 2) break
     }
     for (const a of escolhidas) {
-      const alt = Math.max(a.b.y1 - a.b.y0, 12)
-      const k = 1 / geral.escala
-      const blob = await recortar(arquivo, (a.b.x0 - 9 * alt) * k, (a.b.y0 - 2.5 * alt) * k, (a.b.x1 + 9 * alt) * k, (a.b.y1 + 2.5 * alt) * k)
-      const zoom = await prepararParaLeitura(blob, 1.5)
-      for (const variante of ['realce', 'realce-invertido', 'tinta-clara'] as const) {
-        const d = await ler(desenhar(zoom.canvas, zoom.local, zoom.sigma, variante), '6', true)
-        textos.push(d.text)
+      const blob = await recortar(arquivo, a.x0 - 9 * a.alt, a.y0 - 2.5 * a.alt, a.x1 + 9 * a.alt, a.y1 + 2.5 * a.alt)
+      // Não dá para saber ao certo o tamanho da letra (a caixa achada pode incluir sujeira): testa dois zooms.
+      for (const alvoAltura of [50, 85]) {
+        const zoom = await prepararParaLeitura(blob, { escala: Math.min(4, Math.max(0.4, alvoAltura / a.alt)) })
+        for (const variante of ['realce', 'realce-invertido'] as const) {
+          const im = desenhar(zoom.canvas, zoom.local, zoom.sigma, variante)
+          if (!previa && alvoAltura === 85 && variante === 'realce') previa = im.toDataURL('image/jpeg', 0.85)
+          const d = await ler(im, '6', true)
+          textos.push(d.text)
+        }
       }
     }
     // Leitura livre da foto toda (para meses escritos, como "10 JUN 26").
-    const livre = await ler(desenhar(geral.canvas, geral.local, geral.sigma, 'realce'), '11', false)
+    const inteira = await prepararParaLeitura(arquivo, { lado: 1700 })
+    const livre = await ler(desenhar(inteira.canvas, inteira.local, inteira.sigma, 'realce'), '11', false)
     textos.push(livre.text)
     aoProgredir?.(100)
-    return textos.join('\n')
+    return { texto: textos.join('\n'), previa }
   } finally {
     await worker.terminate()
   }
