@@ -8,6 +8,7 @@ import { extrairDatas } from '../../lib/dataValidade'
 import type { DataCandidata } from '../../lib/dataValidade'
 import { formatarData } from '../../lib/datas'
 import { lerTextoDaFoto } from '../../lib/ocrValidade'
+import { CameraMoldura } from './CameraMoldura'
 
 interface Props {
   /** Chamada só depois que a pessoa CONFIRMA a data ("AAAA-MM-DD"). */
@@ -17,7 +18,8 @@ interface Props {
 /** Botão "Foto da data": tira a foto, o sistema sugere a validade e a pessoa confirma ou corrige. */
 export function FotoValidade({ onData }: Props) {
   const entrada = useRef<HTMLInputElement>(null)
-  const [foto, setFoto] = useState<Blob | null>(null)
+  const [foto, setFoto] = useState<{ blob: Blob; recortada: boolean } | null>(null)
+  const [camera, setCamera] = useState(false)
 
   return (
     <>
@@ -31,19 +33,34 @@ export function FotoValidade({ onData }: Props) {
         aria-label="Foto da data de validade"
         onChange={(e) => {
           const arquivo = e.target.files?.[0]
-          if (arquivo) setFoto(arquivo)
+          if (arquivo) setFoto({ blob: arquivo, recortada: false })
           e.target.value = ''
         }}
       />
-      <Button variant="secondary" className="self-start" onClick={() => entrada.current?.click()} icon={<Camera size={18} aria-hidden />}>
+      <Button variant="secondary" className="self-start" onClick={() => setCamera(true)} icon={<Camera size={18} aria-hidden />}>
         Foto da data
       </Button>
-      {foto && <LeituraModal foto={foto} onClose={() => setFoto(null)} onData={(iso) => { setFoto(null); onData(iso) }} />}
+      {camera && (
+        <CameraMoldura
+          onClose={() => setCamera(false)}
+          onCapturada={(blob) => { setCamera(false); setFoto({ blob, recortada: true }) }}
+          onFotoComum={() => { setCamera(false); entrada.current?.click() }}
+        />
+      )}
+      {foto && (
+        <LeituraModal
+          foto={foto.blob}
+          recortada={foto.recortada}
+          onClose={() => setFoto(null)}
+          onRefazer={() => { setFoto(null); setCamera(true) }}
+          onData={(iso) => { setFoto(null); onData(iso) }}
+        />
+      )}
     </>
   )
 }
 
-function LeituraModal({ foto, onClose, onData }: { foto: Blob; onClose: () => void; onData: (iso: string) => void }) {
+function LeituraModal({ foto, recortada, onClose, onRefazer, onData }: { foto: Blob; recortada: boolean; onClose: () => void; onRefazer: () => void; onData: (iso: string) => void }) {
   const [url, setUrl] = useState<string | null>(null)
   const [lendo, setLendo] = useState(true)
   const [progresso, setProgresso] = useState(0)
@@ -60,7 +77,7 @@ function LeituraModal({ foto, onClose, onData }: { foto: Blob; onClose: () => vo
 
   useEffect(() => {
     let atual = true
-    lerTextoDaFoto(foto, (p) => { if (atual) setProgresso(p) })
+    lerTextoDaFoto(foto, (p) => { if (atual) setProgresso(p) }, { recortada })
       .then(({ texto, previa: img }) => {
         if (!atual) return
         setPrevia(img)
@@ -71,7 +88,7 @@ function LeituraModal({ foto, onClose, onData }: { foto: Blob; onClose: () => vo
       .catch(() => { if (atual) setErro('Não foi possível ler a foto. Digite a data abaixo.') })
       .finally(() => { if (atual) setLendo(false) })
     return () => { atual = false }
-  }, [foto])
+  }, [foto, recortada])
 
   return (
     <Modal
@@ -79,6 +96,7 @@ function LeituraModal({ foto, onClose, onData }: { foto: Blob; onClose: () => vo
       onClose={onClose}
       footer={<>
         <Button variant="secondary" onClick={onClose}>Cancelar</Button>
+        {recortada && <Button variant="secondary" onClick={onRefazer} disabled={lendo}>Tirar outra</Button>}
         <Button onClick={() => onData(data)} disabled={lendo || !data}>Usar esta data</Button>
       </>}
     >
@@ -88,7 +106,7 @@ function LeituraModal({ foto, onClose, onData }: { foto: Blob; onClose: () => vo
         {erro && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-text">{erro}</p>}
         {!lendo && !erro && candidatas.length === 0 && (
           <p role="status" className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-text">
-            Não encontrei uma data na foto. Em garrafa transparente: chegue bem perto da data, deixe algo escuro atrás da garrafa e incline até o relevo aparecer, sem reflexo de luz em cima. Ou digite abaixo.
+            Não encontrei uma data na foto. Em garrafa transparente: chegue bem perto, deixe algo escuro atrás da garrafa e incline até o relevo aparecer, sem reflexo de luz em cima. Toque em “Tirar outra” ou digite a data abaixo.
           </p>
         )}
         {candidatas.length > 0 && (

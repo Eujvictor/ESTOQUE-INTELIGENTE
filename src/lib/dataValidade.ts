@@ -90,11 +90,16 @@ export function extrairDatas(textoBruto: string, hoje: Date = new Date()): DataC
     registrar(m as RegExpExecArray, ano4(m[2]), Number(m[1]), null)
   }
 
-  // 6) VAL 241226 (sem separadores, só depois da palavra VAL)
-  for (const m of t.matchAll(/VAL (\d{2})(\d{2})(\d{2})(?!\d)/g)) {
+  // 6) VAL 241226 (sem separadores, só depois da palavra VAL). Se vier 1 ou 2 dígitos a mais (sujeira da leitura), vale os 6 primeiros.
+  for (const m of t.matchAll(/VAL (\d{2})(\d{2})(\d{2})\d{0,2}(?!\d)/g)) {
     const ini = m.index + 4
     const fake = Object.assign([m[0].slice(4), ...m.slice(1)], { index: ini, input: t }) as unknown as RegExpExecArray
     registrar(fake, ano4(m[3]), Number(m[2]), Number(m[1]))
+  }
+
+  // 7) 230227 solto (6 dígitos, dia-mês-ano sem separadores, sem a palavra VAL). Só vale como sugestão: a pessoa confere.
+  for (const m of t.matchAll(/(?<![\d\/.\-])(\d{2})(\d{2})(\d{2})(?!\d)/g)) {
+    registrar(m as RegExpExecArray, ano4(m[3]), Number(m[2]), Number(m[1]))
   }
 
   const unicas = new Map<string, DataCandidata & { pos: number }>()

@@ -9,7 +9,11 @@ describe('extrairDatas', () => {
     expect(isos('GOS VAL 230227')).toEqual(['2027-02-23'])
     expect(isos('/ 1  AL 230227 1 I 831228 0 IETS')).toEqual(['2027-02-23'])
     expect(isos('YAL 230227')).toEqual(['2027-02-23'])
-    expect(isos('TOTAL 230227')).toEqual([])
+    expect(extrairDatas('TOTAL 230227', hoje)[0].comPalavraChave).toBe(false)
+    expect(isos('OS VAL 230970 A 230227 A 230227')).toEqual(['2027-02-23'])
+    expect(extrairDatas('A 230227 B 230227 C 250227', hoje).map((d) => [d.iso, d.votos])).toEqual([['2027-02-23', 2], ['2027-02-25', 1]])
+    expect(isos('I AL 2302271 E')).toEqual(['2027-02-23'])
+    expect(isos('X AL 2302274')).toEqual(['2027-02-23'])
   })
   it('lê "VAL 24/12/2026" mesmo com erros comuns da leitura de garrafa transparente', () => {
     expect(isos('VAL 24/12/2026')).toEqual(['2026-12-24'])
