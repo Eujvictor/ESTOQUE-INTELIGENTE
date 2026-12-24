@@ -5,6 +5,15 @@ const hoje = new Date(2026, 11, 22)
 const isos = (t: string) => extrairDatas(t, hoje).map((d) => d.iso)
 
 describe('extrairDatas', () => {
+  it('lê "VAL 24/12/2026" mesmo com erros comuns da leitura de garrafa transparente', () => {
+    expect(isos('VAL 24/12/2026')).toEqual(['2026-12-24'])
+    expect(isos('VAL24/12/2026')).toEqual(['2026-12-24'])
+    expect(isos('VAL: 24 12 2026')).toEqual(['2026-12-24'])
+    expect(isos('VAI Z4/l2/2O26')).toEqual(['2026-12-24'])
+    expect(isos('VAL 24:12:2026')).toEqual(['2026-12-24'])
+    expect(isos('VAL 241226')).toEqual(['2026-12-24'])
+    expect(extrairDatas('LOTE L123 VAL 24/12/2026 22:10', hoje)[0].comPalavraChave).toBe(true)
+  })
   it('lê formatos comuns de latas e garrafas', () => {
     expect(isos('06/09/27')).toEqual(['2027-09-06'])
     expect(isos('VAL 15.04.2027')).toEqual(['2027-04-15'])

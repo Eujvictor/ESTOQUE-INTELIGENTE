@@ -26,9 +26,14 @@ function ano4(a: string): number {
 }
 
 /** Troca confusões comuns do OCR (O→0, I/l→1, S→5, B→8) só entre dígitos/separadores. */
+const LETRA_PARA_DIGITO: Record<string, string> = { O: '0', Q: '0', D: '0', I: '1', L: '1', '|': '1', Z: '2', S: '5', B: '8', ':': '/' }
+
 function corrigirLeitura(t: string): string {
   return t
     .toUpperCase()
+    // Logo depois de "VAL" (ou "VAI", "VA1", "VENC"...) só pode vir data: aí letras viram números (Z4/l2/2O26 → 24/12/2026).
+    .replace(/(?<![A-Z])(V[A4][LI1|]|VENC|VTO)[A-Z]{0,6}[.:\s]*([0-9OQDILZSB|\/.\-:\s]{6,16})/g, (_m, _k, resto: string) =>
+      'VAL ' + resto.replace(/[OQDILZSB|:]/g, (c) => LETRA_PARA_DIGITO[c]).trim() + ' ')
     .replace(/[|]/g, '1')
     .replace(/(?<=\d[\/.\-\s]?)O(?=[\/.\-\s]?\d)/g, '0')
     .replace(/(?<=\d)[IL](?=\d)/g, '1')
@@ -80,6 +85,13 @@ export function extrairDatas(textoBruto: string, hoje: Date = new Date()): DataC
   // 5) 12/26 ou 12/2026 (só mês e ano)
   for (const m of t.matchAll(new RegExp(String.raw`(?<!\d)(\d{1,2})${SEP}(\d{4}|\d{2})(?!\d)`, 'g'))) {
     registrar(m as RegExpExecArray, ano4(m[2]), Number(m[1]), null)
+  }
+
+  // 6) VAL 241226 (sem separadores, só depois da palavra VAL)
+  for (const m of t.matchAll(/VAL (\d{2})(\d{2})(\d{2})(?!\d)/g)) {
+    const ini = m.index + 4
+    const fake = Object.assign([m[0].slice(4), ...m.slice(1)], { index: ini, input: t }) as unknown as RegExpExecArray
+    registrar(fake, ano4(m[3]), Number(m[2]), Number(m[1]))
   }
 
   const unicas = new Map<string, DataCandidata & { pos: number }>()
